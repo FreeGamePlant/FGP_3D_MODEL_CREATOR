@@ -238,7 +238,7 @@
     const json=JSON.stringify(exportScene.toJSON(),null,2);
     const fileName=(prompt('Nome do modelo para exportação:','MeuModelo')||'MeuModelo').trim().replace(/[^a-zA-Z0-9_-]/g,'_');
     if(!fileName)return;
-    const source='// FGP 3D Models Creator - modelo exportado\\n// Requer Three.js como dependência.\\nimport * as THREE from "three";\\n\\nconst modelData = '+json+';\\nconst model = new THREE.ObjectLoader().parse(modelData);\\nexport default model;\\n';
+    const source='// FGP 3D Models Creator - modelo exportado\n// Requer Three.js como dependência.\nimport * as THREE from "three";\n\nconst modelData = '+json+';\nconst model = new THREE.ObjectLoader().parse(modelData);\nexport default model;\n';
     const blob=new Blob([source],{type:'text/javascript'});const url=URL.createObjectURL(blob);
     const a=document.createElement('a');a.href=url;a.download=fileName+'.model.js';a.click();URL.revokeObjectURL(url);
     toast(fileName+'.model.js exportado');
