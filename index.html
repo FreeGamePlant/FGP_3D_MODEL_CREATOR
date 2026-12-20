@@ -700,22 +700,25 @@
     if(!selectedFaceIndices.size){selectedFace=null;return;}
     const latest=[...selectedFaceIndices].pop();
     selectedFace={mesh,faceIndex:latest};
-    const group=new THREE.Group();
-    group.name='FGP Selected Faces';
+    const position=mesh.geometry.getAttribute('position');
+    if(!position)return;
+    const vertices=[];
     selectedFaceIndices.forEach(index=>{
-      const position=mesh.geometry.getAttribute('position');
       const indices=faceVertexIndices(mesh.geometry,index);
-      if(!position||indices.some(vertex=>vertex>=position.count))return;
+      if(indices.some(vertex=>vertex>=position.count))return;
       const points=indices.map(vertex=>new THREE.Vector3().fromBufferAttribute(position,vertex));
-      const geometry=new THREE.BufferGeometry().setFromPoints([...points,points[0]]);
-      const material=new THREE.LineBasicMaterial({color:0xffc45e,depthTest:false,transparent:true,linewidth:2});
-      const outline=new THREE.Line(geometry,material);
-      outline.renderOrder=30;
-      outline.raycast=()=>{};
-      group.add(outline);
+      [[0,1],[1,2],[2,0]].forEach(([a,b])=>{
+        vertices.push(points[a].x,points[a].y,points[a].z,points[b].x,points[b].y,points[b].z);
+      });
     });
-    mesh.add(group);
-    faceHighlight=group;
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+    const material=new THREE.LineBasicMaterial({color:0xffc45e,depthTest:false,transparent:true});
+    faceHighlight=new THREE.LineSegments(geometry,material);
+    faceHighlight.name='FGP Selected Faces';
+    faceHighlight.renderOrder=30;
+    faceHighlight.raycast=()=>{};
+    mesh.add(faceHighlight);
   }
   function highlightSelectedFace(mesh,faceIndex,additive=false){
     if(selectedFace&&selectedFace.mesh!==mesh)clearFaceHighlight();
@@ -875,6 +878,7 @@
   }
   function extrudeSelectedFace(){
     if(!selectedFace||!selected||selectedFace.mesh!==selected)return toast('Selecione uma face primeiro');
+    if(selectedFaceIndices.size!==1)return toast('A extrusão aceita uma face por vez. Selecione apenas uma face.');
     const distance=Math.max(-100,Math.min(100,Number($('extrudeDistance')?.value)||0));
     if(Math.abs(distance)<1e-5)return toast('Informe uma distância de extrusão');
     const mesh=selected;
@@ -977,7 +981,7 @@
       const subdivide=document.createElement('button');subdivide.textContent='Subdividir malha';
       subdivide.addEventListener('click',subdivideSelectedMesh);
       actions.appendChild(subdivide);
-      const extrude=document.createElement('button');extrude.textContent='Extrudar face';extrude.disabled=!(selectedFace&&selectedFace.mesh===obj);
+      const extrude=document.createElement('button');extrude.textContent='Extrudar face';extrude.disabled=!(selectedFace&&selectedFace.mesh===obj&&selectedFaceIndices.size===1);
       extrude.addEventListener('click',()=>extrudeSelectedFace());
       actions.appendChild(extrude);
       editGroup.appendChild(actions);
