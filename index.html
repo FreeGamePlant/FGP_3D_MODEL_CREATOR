@@ -1257,8 +1257,10 @@
     if((event.ctrlKey||event.metaKey)&&key==='z'){event.preventDefault();event.shiftKey?redo():undo();return;}
     if((event.ctrlKey||event.metaKey)&&key==='y'){event.preventDefault();redo();return;}
     if((event.ctrlKey||event.metaKey)&&key==='c'){event.preventDefault();copySelected();return;}
+    if((event.ctrlKey||event.metaKey)&&key==='x'){event.preventDefault();copySelected();removeSelected();return;}
     if((event.ctrlKey||event.metaKey)&&key==='v'){event.preventDefault();pasteSelected();return;}
     if((event.ctrlKey||event.metaKey)&&key==='d'){event.preventDefault();duplicateSelected();return;}
+    if((event.ctrlKey||event.metaKey)&&key==='g'){event.preventDefault();event.shiftKey?ungroupSelected():createGroup();return;}
     if(key==='f2'&&selected){event.preventDefault();const before=captureHistoryState();const name=prompt('Novo nome:',selected.name);if(name!==null){selected.name=name.trim()||selected.name;renderTree();renderProperties();commitHistory(before);}return;}
     if(key==='escape'){clearMeshEditHelpers();selectObject(null);return;}
     const modes={w:'translate',e:'rotate',r:'scale'};
