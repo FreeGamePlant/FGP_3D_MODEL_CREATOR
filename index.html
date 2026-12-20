@@ -156,6 +156,7 @@
     mesh.userData.fgpType=type;mesh.userData.fgpId='obj-'+objectCounter;
     mesh.position.set((objects.length%3)*1.35-1.35, type==='Plane'?0.02:.7,Math.floor(objects.length/3)*1.35);
     mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);objects.push(mesh);
+    animations.forEach(animation=>animation.baseTransforms[mesh.userData.fgpId]=captureTransform(mesh));
     selectObject(mesh);renderTree();toast(mesh.name+' criado');
   }
   function selectObject(object){
@@ -265,15 +266,17 @@
   function applyAnimationAtTime(animation,time,refreshProperties=true){
     if(!animation)return;
     const safeTime=THREE.MathUtils.clamp(time,0,animation.duration);
-    animation.tracks.forEach(track=>{
-      const object=getObjectById(track.objectId);
-      const state=getTrackStateAt(track,safeTime);
-      if(!object||!state)return;
-      object.position.set(...state.position);
-      object.rotation.set(...state.rotation);
-      object.scale.set(...state.scale);
-      object.updateMatrix();
-    });
+    if(animation.baseTransforms){
+      Object.entries(animation.baseTransforms).forEach(([id,state])=>{
+        const object=getObjectById(id);if(!object)return;
+        object.position.set(...state.position);object.rotation.set(...state.rotation);object.scale.set(...state.scale);object.updateMatrix();
+      });
+      animation.tracks.forEach(track=>{
+        const object=getObjectById(track.objectId);const state=getTrackStateAt(track,safeTime);
+        if(!object||!state)return;
+        object.position.set(...state.position);object.rotation.set(...state.rotation);object.scale.set(...state.scale);object.updateMatrix();
+      });
+    }
     if(selected&&refreshProperties)renderProperties();
   }
   function updateTimeDisplay(){
@@ -399,6 +402,7 @@
       name,
       duration:10,
       fps:30,
+      baseTransforms:Object.fromEntries(objects.map(object=>[object.userData.fgpId,captureTransform(object)])),
       tracks:[]
     };
     animations.push(animation);
@@ -482,6 +486,7 @@
       name:animation.name,
       duration:animation.duration,
       fps:animation.fps,
+      baseTransforms:animation.baseTransforms,
       tracks:animation.tracks
     },null,2);
     const source=
@@ -493,6 +498,7 @@
       '  const t=Math.max(0,Math.min(animationData.duration,Number(time)||0));\n'+
       '  const objects=new Map();\n'+
       '  model.traverse(object=>{const id=object.userData&&object.userData.fgpId;if(id)objects.set(id,object);});\n'+
+      '  for(const [id,state] of Object.entries(animationData.baseTransforms||{})){const object=objects.get(id);if(object){object.position.set(...state.position);object.rotation.set(...state.rotation);object.scale.set(...state.scale);}}\n'+
       '  for(const track of animationData.tracks){\n'+
       '    const target=objects.get(track.objectId);if(!target||!track.keyframes.length)continue;\n'+
       '    const frames=[...track.keyframes].sort((a,b)=>a.time-b.time);\n'+
@@ -516,7 +522,7 @@
     if(!selected)return toast('Nenhum objeto selecionado');
     const obj=selected;scene.remove(obj);obj.geometry.dispose();obj.material.dispose();
     objects.splice(objects.indexOf(obj),1);
-    animations.forEach(animation=>animation.tracks=animation.tracks.filter(track=>track.objectId!==obj.userData.fgpId));
+    animations.forEach(animation=>{animation.tracks=animation.tracks.filter(track=>track.objectId!==obj.userData.fgpId);delete animation.baseTransforms[obj.userData.fgpId];});
     if(selectedKeyframe&&selectedKeyframe.objectId===obj.userData.fgpId)selectedKeyframe=null;
     selectObject(null);renderTimeline();toast(obj.name+' excluído');
   }
@@ -524,7 +530,9 @@
     if(!selected)return toast('Selecione um objeto primeiro');
     const copy=selected.clone();copy.geometry=selected.geometry.clone();copy.material=selected.material.clone();
     copy.name=selected.name+' cópia';copy.userData={...selected.userData,fgpId:'obj-'+(++objectCounter)};
-    copy.position.x+=.6;scene.add(copy);objects.push(copy);selectObject(copy);toast('Objeto duplicado');
+    copy.position.x+=.6;scene.add(copy);objects.push(copy);
+    animations.forEach(animation=>animation.baseTransforms[copy.userData.fgpId]=captureTransform(copy));
+    selectObject(copy);toast('Objeto duplicado');
   }
   function exportModel(){
     if(!objects.length)return toast('Adicione pelo menos um objeto antes de exportar');
@@ -579,6 +587,7 @@
   $('tracks').addEventListener('pointerdown',event=>{
     if(event.target.closest('.key'))return;
     const animation=getActiveAnimation();if(!animation)return;
+    isPlaying=false;
     const rect=$('tracks').getBoundingClientRect();
     const x=event.clientX-rect.left+$('tracks').scrollLeft;
     currentTime=THREE.MathUtils.clamp(x/PIXELS_PER_SECOND,0,animation.duration);
