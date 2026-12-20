@@ -207,6 +207,7 @@
   let faceHighlight = null;
   let facePaintColor = '#ff9f43';
   let paintOnClick = false;
+  let activeMaterialIndex = 0;
   let objectCounter = 0;
   let groupCounter = 0;
   let showGrid = true;
@@ -413,7 +414,7 @@
   }
   function selectObject(object){
     if(object!==selected)clearMeshEditHelpers();
-    if(object!==selected)editMode="object";
+    if(object!==selected){editMode="object";activeMaterialIndex=0;}
     selected=object||null;transform.detach();
     if(selected){
       transform.attach(selected);
@@ -1035,8 +1036,25 @@
     if(!obj.isMesh||!obj.material)return;
     const matGroup=document.createElement('div');matGroup.className='prop-group';
     const mt=document.createElement('div');mt.className='prop-title';mt.textContent='Material';matGroup.appendChild(mt);
-    const material=Array.isArray(obj.material)?obj.material[0]:obj.material;
+    const materials=Array.isArray(obj.material)?obj.material:[obj.material];
+    activeMaterialIndex=THREE.MathUtils.clamp(activeMaterialIndex,0,Math.max(0,materials.length-1));
+    const material=materials[activeMaterialIndex];
     if(!material)return;
+    if(materials.length>1){
+      const slotSelect=document.createElement('select');
+      materials.forEach((entry,index)=>{
+        const option=document.createElement('option');
+        option.value=String(index);
+        option.textContent=entry.name||('Material '+(index+1));
+        slotSelect.appendChild(option);
+      });
+      slotSelect.value=String(activeMaterialIndex);
+      slotSelect.addEventListener('change',()=>{
+        activeMaterialIndex=Number(slotSelect.value)||0;
+        renderProperties();
+      });
+      matGroup.appendChild(field('Slot',slotSelect));
+    }
     const beforeMaterialEdit=()=>captureHistoryState();
     const colorLine=document.createElement('div');colorLine.className='color-line';
     const color=document.createElement('input');color.type='color';color.value='#'+(material.color?.getHexString?.()||'ffffff');
