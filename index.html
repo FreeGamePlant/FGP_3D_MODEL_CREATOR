@@ -32,8 +32,9 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="logo">F</div><div>FGP 3D MODELS CREATOR<small>MODEL EDITOR · v0.1.0</small></div></div>
+  <div class="brand"><div class="logo">F</div><div>FGP 3D MODELS CREATOR<small>EDITING WORKFLOW · v0.5.0</small></div></div>
   <div class="top-actions">
+    <button id="undoBtn" title="Desfazer (Ctrl+Z)" disabled>↶</button><button id="redoBtn" title="Refazer (Ctrl+Y)" disabled>↷</button>
     <button id="newSceneBtn">Novo projeto</button><button id="duplicateBtn">Duplicar</button><button id="deleteBtn">Excluir</button><button class="primary" id="exportBtn">⇩ Exportar modelo</button>
   </div>
 </header>
@@ -66,7 +67,7 @@
       <div class="view-label">Perspectiva · 3D</div>
     </div>
     <div id="viewport"></div>
-    <div class="hint">Arraste para orbitar · Scroll para zoom · Clique para selecionar · W / E / R para transformar</div>
+    <div class="hint">Orbitar: arraste · Zoom: scroll · W/E/R: transformar · Ctrl+Z/Y: desfazer/refazer · Ctrl+C/V: copiar/colar · Ctrl+D: duplicar</div>
     <div class="statusbar"><span id="statusText">Pronto · Nenhum objeto selecionado</span><span>FGP TECHNOLOGIES</span></div>
   </section>
   <aside class="panel right">
@@ -105,7 +106,11 @@
   orbit.target.set(0,1,0);
   const transform = new TransformControls(camera,renderer.domElement);
   scene.add(transform.getHelper());
-  transform.addEventListener('dragging-changed',e=>orbit.enabled=!e.value);
+  transform.addEventListener('dragging-changed',e=>{
+    orbit.enabled=!e.value;
+    if(e.value)transformHistoryBefore=captureHistoryState();
+    else if(transformHistoryBefore){commitHistory(transformHistoryBefore);transformHistoryBefore=null;}
+  });
   transform.addEventListener('objectChange',()=>{
     if(editMode==='vertex'&&activeVertexHandle)syncEditedVertex();
     if(selected&&editMode!=='vertex')renderProperties();
@@ -161,7 +166,145 @@
     }
   }
   const labels={Box:'Cubo',Sphere:'Esfera',Cylinder:'Cilindro',Cone:'Cone',Torus:'Toro',Plane:'Plano'};
+
+  // Edição não destrutiva: snapshots profundos da cena gerenciada.
+  const HISTORY_LIMIT=80;
+  const undoStack=[];
+  const redoStack=[];
+  let clipboardNode=null;
+  let historySuppressed=false;
+  let transformHistoryBefore=null;
+  function cloneManagedTree(root){
+    const copy=root.clone(true);
+    copy.traverse(node=>{
+      if(node.isMesh){
+        node.geometry=node.geometry?.clone();
+        node.material=Array.isArray(node.material)?node.material.map(m=>m.clone()):node.material?.clone();
+      }
+    });
+    const helpers=[];
+    copy.traverse(node=>node.children.forEach(child=>{
+      if(child.name==='FGP Vertex Handles'||child.name==='FGP Selected Face')helpers.push(child);
+    }));
+    helpers.forEach(node=>node.parent?.remove(node));
+    return copy;
+  }
+  function captureHistoryState(){
+    return {
+      roots:scene.children.filter(isManagedNode).map(cloneManagedTree),
+      animations:JSON.parse(JSON.stringify(animations)),
+      selectedId:selected?.userData?.fgpId||null,
+      objectCounter,groupCounter,activeAnimationId,currentTime,
+      selectedKeyframe:selectedKeyframe?JSON.parse(JSON.stringify(selectedKeyframe)):null
+    };
+  }
+  function updateHistoryButtons(){
+    const undo=$('undoBtn'),redo=$('redoBtn');
+    if(undo)undo.disabled=!undoStack.length;
+    if(redo)redo.disabled=!redoStack.length;
+  }
+  function commitHistory(before){
+    if(!before)return;
+    if(historySuppressed){disposeHistoryState(before);return;}
+    undoStack.push(before);
+    if(undoStack.length>HISTORY_LIMIT){
+      const expired=undoStack.shift();
+      disposeHistoryState(expired);
+    }
+    redoStack.splice(0).forEach(disposeHistoryState);
+    updateHistoryButtons();
+  }
+  function disposeHistoryState(state){
+    state?.roots?.forEach(root=>{
+      root.traverse(node=>{
+        if(node.isMesh){node.geometry?.dispose();if(Array.isArray(node.material))node.material.forEach(m=>m.dispose());else node.material?.dispose();}
+      });
+    });
+  }
+  function restoreHistoryState(state){
+    clearMeshEditHelpers();transform.detach();
+    scene.children.filter(isManagedNode).forEach(root=>disposeNodeTree(root));
+    objects.length=0;groups.length=0;
+    state.roots.forEach(saved=>{
+      const root=cloneManagedTree(saved);
+      scene.add(root);
+      root.traverse(node=>{
+        if(node.isMesh&&node.userData?.fgpId)objects.push(node);
+        else if(isManagedGroup(node))groups.push(node);
+      });
+    });
+    animations.splice(0,animations.length,...JSON.parse(JSON.stringify(state.animations)));
+    objectCounter=state.objectCounter;groupCounter=state.groupCounter;
+    activeAnimationId=state.activeAnimationId;
+    currentTime=state.currentTime;
+    selectedKeyframe=state.selectedKeyframe?JSON.parse(JSON.stringify(state.selectedKeyframe)):null;
+    const restored=state.selectedId?getNodeById(state.selectedId):null;
+    selectObject(restored);
+    renderTimeline();updateHistoryButtons();
+  }
+  function undo(){
+    if(!undoStack.length)return;
+    const current=captureHistoryState();
+    const previous=undoStack.pop();
+    redoStack.push(current);
+    restoreHistoryState(previous);
+    disposeHistoryState(previous);
+    toast('Ação desfeita');
+    updateHistoryButtons();
+  }
+  function redo(){
+    if(!redoStack.length)return;
+    const current=captureHistoryState();
+    const next=redoStack.pop();
+    undoStack.push(current);
+    restoreHistoryState(next);
+    disposeHistoryState(next);
+    toast('Ação refeita');
+    updateHistoryButtons();
+  }
+  function clearHistory(){
+    [...undoStack,...redoStack].forEach(disposeHistoryState);
+    undoStack.length=0;redoStack.length=0;updateHistoryButtons();
+  }
+  function copySelected(){
+    if(!selected)return toast('Selecione um objeto ou grupo para copiar');
+    if(clipboardNode)disposeHistoryState({roots:[clipboardNode]});
+    clipboardNode=cloneManagedTree(selected);
+    toast('Copiado: '+selected.name);
+  }
+  function remapClipboardIds(root){
+    root.traverse(node=>{
+      if(isManagedGroup(node)){
+        node.userData={...node.userData,fgpId:'group-'+(++groupCounter)};
+        groups.push(node);
+      }else if(node.isMesh){
+        node.userData={...node.userData,fgpId:'obj-'+(++objectCounter)};
+        objects.push(node);
+      }
+      const id=node.userData?.fgpId;
+      if(id)animations.forEach(animation=>{
+        animation.baseTransforms??={};
+        animation.baseTransforms[id]=captureTransform(node);
+      });
+    });
+  }
+  function pasteSelected(){
+    if(!clipboardNode)return toast('Nada copiado. Use Ctrl+C primeiro.');
+    const before=captureHistoryState();
+    clearMeshEditHelpers();editMode='object';
+    const pasted=cloneManagedTree(clipboardNode);
+    pasted.name=clipboardNode.name+' cópia';
+    pasted.position.x+=.6;
+    remapClipboardIds(pasted);
+    const parent=selected?.parent||scene;
+    parent.add(pasted);
+    selectObject(pasted);renderTimeline();
+    commitHistory(before);
+    toast('Colado: '+pasted.name);
+  }
+
   function addPrimitive(type){
+    const historyBefore=captureHistoryState();
     const material=new THREE.MeshStandardMaterial({color:0x72a7ff,roughness:.55,metalness:.05});
     const mesh=new THREE.Mesh(makeGeometry(type),material);
     mesh.name=(labels[type]||type)+' '+(++objectCounter);
@@ -169,7 +312,7 @@
     mesh.position.set((objects.length%3)*1.35-1.35, type==='Plane'?0.02:.7,Math.floor(objects.length/3)*1.35);
     mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);objects.push(mesh);
     animations.forEach(animation=>animation.baseTransforms[mesh.userData.fgpId]=captureTransform(mesh));
-    selectObject(mesh);renderTree();toast(mesh.name+' criado');
+    selectObject(mesh);renderTree();commitHistory(historyBefore);toast(mesh.name+' criado');
   }
   function selectObject(object){
     if(object!==selected)clearMeshEditHelpers();
@@ -235,6 +378,7 @@
     if(containsTarget)return false;
     const oldParent=node.parent||scene;
     if(oldParent===newParent)return true;
+    const historyBefore=captureHistoryState();
     isPlaying=false;
     const active=getActiveAnimation();
     if(active)applyAnimationAtTime(active,currentTime);
@@ -242,12 +386,14 @@
     newParent.attach(node);
     renderTree();
     if(active)applyAnimationAtTime(active,currentTime);
+    commitHistory(historyBefore);
     return true;
   }
   function createGroup(){
     if(!selected)return toast('Selecione um objeto para criar um grupo');
     const name=(prompt('Nome do grupo:','Grupo '+(groupCounter+1))||'').trim();
     if(!name)return;
+    const historyBefore=captureHistoryState();
     const parent=selected.parent||scene;
     selected.updateWorldMatrix(true,false);
     const worldBounds=new THREE.Box3().setFromObject(selected);
@@ -265,14 +411,17 @@
     groups.push(group);
     animations.forEach(animation=>animation.baseTransforms[group.userData.fgpId]=captureTransform(group));
     selectObject(group);
+    commitHistory(historyBefore);
     toast('Grupo "'+name+'" criado. Arraste outros itens para dentro dele.');
   }
   function ungroupSelected(){
     if(!isManagedGroup(selected))return toast('Selecione um grupo para desagrupar');
+    const historyBefore=captureHistoryState();
     const group=selected;
     const parent=group.parent||scene;
     const children=managedChildren(group);
-    children.forEach(child=>reparentNode(child,parent));
+    historySuppressed=true;
+    try{children.forEach(child=>reparentNode(child,parent));}finally{historySuppressed=false;}
     parent.remove(group);
     groups.splice(groups.indexOf(group),1);
     animations.forEach(animation=>{
@@ -282,6 +431,7 @@
     selectedKeyframe=null;
     selectObject(children[0]||null);
     renderTimeline();
+    commitHistory(historyBefore);
     toast('Grupo desfeito; objetos preservados');
   }
   function renderTree(){
@@ -357,7 +507,7 @@
   }
   function numberInput(value,onChange,step='.1'){
     const input=document.createElement('input');input.type='number';input.step=step;input.value=Number(value.toFixed(3));
-    input.addEventListener('change',()=>{const n=Number(input.value);if(Number.isFinite(n)){onChange(n);}});
+    input.addEventListener('change',()=>{const n=Number(input.value);if(Number.isFinite(n)){const before=captureHistoryState();onChange(n);commitHistory(before);}});
     return input;
   }
   function xyzInputs(vector,onChange){
@@ -508,6 +658,7 @@
   }
   function subdivideSelectedMesh(){
     if(!selected||!selected.isMesh)return toast('Selecione uma malha primeiro');
+    const historyBefore=captureHistoryState();
     try{
       clearMeshEditHelpers();
       const oldGeometry=selected.geometry;
@@ -515,6 +666,7 @@
       oldGeometry.dispose();
       if(editMode==='vertex')createVertexHandles();
       renderProperties();
+      commitHistory(historyBefore);
       toast('Malha subdividida em 4 triângulos por face');
     }catch(error){toast('Não foi possível subdividir: '+error.message);}
   }
@@ -527,6 +679,7 @@
     const position=geometry.getAttribute('position');
     const start=selectedFace.faceIndex*3;
     if(start+2>=position.count){geometry.dispose();return toast('A face selecionada não existe mais');}
+    const historyBefore=captureHistoryState();
     const points=[
       new THREE.Vector3().fromBufferAttribute(position,start),
       new THREE.Vector3().fromBufferAttribute(position,start+1),
@@ -559,6 +712,7 @@
     mesh.geometry=newGeometry;oldGeometry.dispose();
     editMode='face';
     renderProperties();
+    commitHistory(historyBefore);
     toast('Face extrudida');
   }
 
@@ -569,7 +723,7 @@
     const general=document.createElement('div');general.className='prop-group';
     const title=document.createElement('div');title.className='prop-title';title.textContent='Objeto';general.appendChild(title);
     const nameInput=document.createElement('input');nameInput.value=obj.name;
-    nameInput.addEventListener('change',()=>{obj.name=nameInput.value.trim()||'Objeto';renderTree();$('statusText').textContent=obj.name;});
+    nameInput.addEventListener('change',()=>{const before=captureHistoryState();obj.name=nameInput.value.trim()||'Objeto';renderTree();$('statusText').textContent=obj.name;commitHistory(before);});
     general.appendChild(field('Nome',nameInput));
     const type=document.createElement('div');type.className='small-note';type.textContent='Tipo: '+(isManagedGroup(obj)?'Grupo hierárquico':(labels[obj.userData.fgpType]||'Malha personalizada'));general.appendChild(type);
     root.appendChild(general);
@@ -959,33 +1113,15 @@
   }
   function removeSelected(){
     if(!selected)return toast('Nenhum objeto selecionado');
+    const historyBefore=captureHistoryState();
     const name=selected.name;
     disposeNodeTree(selected);
-    selectObject(null);renderTimeline();toast(name+' excluído');
+    selectObject(null);renderTimeline();commitHistory(historyBefore);toast(name+' excluído');
   }
   function duplicateSelected(){
     if(!selected)return toast('Selecione um objeto primeiro');
-    clearMeshEditHelpers();editMode='object';
-    const copy=selected.clone(true);
-    copy.name=selected.name+' cópia';
-    copy.position.x+=.6;
-    copy.traverse(node=>{
-      if(node.isMesh){
-        node.geometry=node.geometry.clone();
-        node.material=Array.isArray(node.material)?node.material.map(material=>material.clone()):node.material.clone();
-        node.userData={...node.userData,fgpId:'obj-'+(++objectCounter)};
-        objects.push(node);
-      }else if(isManagedGroup(node)){
-        node.userData={...node.userData,fgpId:'group-'+(++groupCounter)};
-        groups.push(node);
-      }
-      if(node.userData?.fgpId){
-        animations.forEach(animation=>animation.baseTransforms[node.userData.fgpId]=captureTransform(node));
-      }
-    });
-    const parent=selected.parent||scene;
-    parent.add(copy);
-    selectObject(copy);renderTimeline();toast('Hierarquia duplicada');
+    copySelected();
+    pasteSelected();
   }
   function exportModel(){
     if(!objects.length)return toast('Adicione pelo menos um objeto antes de exportar');
@@ -1012,6 +1148,8 @@
   document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{
     document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b===btn));transform.setMode(btn.dataset.mode);
   }));
+  $('undoBtn').addEventListener('click',undo);
+  $('redoBtn').addEventListener('click',redo);
   $('deleteBtn').addEventListener('click',removeSelected);
   $('groupBtn').addEventListener('click',createGroup);
   $('ungroupBtn').addEventListener('click',ungroupSelected);
@@ -1020,10 +1158,11 @@
   $('resetViewBtn').addEventListener('click',resetView);
   $('gridBtn').addEventListener('click',()=>{showGrid=!showGrid;grid.visible=showGrid;$('gridBtn').classList.toggle('active',showGrid);});
   $('newSceneBtn').addEventListener('click',()=>{if(!objects.length||confirm('Criar um novo projeto? Os objetos atuais serão removidos.')){
+    const historyBefore=captureHistoryState();
     objects.forEach(object=>{object.parent?.remove(object);object.geometry?.dispose();if(Array.isArray(object.material))object.material.forEach(material=>material.dispose());else object.material?.dispose();});
     groups.forEach(group=>group.parent?.remove(group));objects.length=0;groups.length=0;
     objectCounter=0;groupCounter=0;animations.length=0;activeAnimationId=null;currentTime=0;isPlaying=false;selectedKeyframe=null;
-    selectObject(null);renderTimeline();toast('Nova cena criada');
+    selectObject(null);renderTimeline();commitHistory(historyBefore);toast('Nova cena criada');
   }});
   $('addAnimationBtn').addEventListener('click',addAnimation);
   $('animationSelect').addEventListener('change',()=>{
@@ -1087,10 +1226,22 @@
     selectObject(hits[0].object);
   });
   window.addEventListener('keydown',event=>{
-    if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
+    const target=document.activeElement;
+    const typing=target&&(target.tagName==='INPUT'||target.tagName==='TEXTAREA'||target.tagName==='SELECT'||target.isContentEditable);
+    if(typing)return;
+    const key=event.key.toLowerCase();
+    if((event.ctrlKey||event.metaKey)&&key==='z'){event.preventDefault();event.shiftKey?redo():undo();return;}
+    if((event.ctrlKey||event.metaKey)&&key==='y'){event.preventDefault();redo();return;}
+    if((event.ctrlKey||event.metaKey)&&key==='c'){event.preventDefault();copySelected();return;}
+    if((event.ctrlKey||event.metaKey)&&key==='x'){event.preventDefault();copySelected();removeSelected();return;}
+    if((event.ctrlKey||event.metaKey)&&key==='v'){event.preventDefault();pasteSelected();return;}
+    if((event.ctrlKey||event.metaKey)&&key==='d'){event.preventDefault();duplicateSelected();return;}
+    if((event.ctrlKey||event.metaKey)&&key==='g'){event.preventDefault();event.shiftKey?ungroupSelected():createGroup();return;}
+    if(key==='f2'&&selected){event.preventDefault();const before=captureHistoryState();const name=prompt('Novo nome:',selected.name);if(name!==null){selected.name=name.trim()||selected.name;renderTree();renderProperties();commitHistory(before);}return;}
+    if(key==='escape'){clearMeshEditHelpers();selectObject(null);return;}
     const modes={w:'translate',e:'rotate',r:'scale'};
-    if(editMode!=='vertex'&&modes[event.key.toLowerCase()]){transform.setMode(modes[event.key.toLowerCase()]);document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===modes[event.key.toLowerCase()]));}
-    if(event.key==='Delete'||event.key==='Backspace')removeSelected();
+    if(!event.ctrlKey&&!event.metaKey&&editMode!=='vertex'&&modes[key]){transform.setMode(modes[key]);document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===modes[key]));}
+    if(key==='delete'||key==='backspace'){event.preventDefault();removeSelected();}
   });
   $('tracks').addEventListener('scroll',()=>{});
   let previousFrameTime=performance.now();
