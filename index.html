@@ -19,7 +19,7 @@
     .tree-actions{display:flex;align-items:center;gap:5px;padding:7px;border-bottom:1px solid var(--line)}.tree-actions button{padding:5px 7px;font-size:10px}.tree-actions span{font-size:9px;color:var(--muted);margin-left:auto}.tree{padding:7px;overflow:auto;flex:1}.tree-row{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:6px;cursor:pointer;color:#cbd5e5;user-select:none}.tree-row.group-row{color:#d8c7ff}.tree-row.drag-over{outline:1px dashed var(--accent);background:#2a3d58}.tree-row[draggable="true"]{cursor:grab}.tree-root-zone{padding:6px 8px;margin:2px 0 6px;border:1px dashed #3a465a;border-radius:6px;color:var(--muted);font-size:10px}.tree-row:hover{background:#252f40}.tree-row.active{background:#2b4264;color:#fff}.tree-row .obj-icon{width:17px;text-align:center;color:#8db7ff}.tree-row .obj-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.tree-row .kind{font-size:10px;color:var(--muted)}
     .empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px}.viewport-toolbar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;align-items:center;z-index:2;pointer-events:none}.viewport-toolbar>*{pointer-events:auto}.tool-group{display:flex;gap:4px;padding:4px;background:#171e2bcc;border:1px solid #39455a;border-radius:9px;backdrop-filter:blur(10px)}.tool-group button{padding:6px 9px;border:0;background:transparent;font-size:12px}.tool-group button.active{background:#385b8e;color:white}.view-label{margin-left:auto;background:#171e2bcc;border:1px solid #39455a;padding:7px 10px;border-radius:8px;color:#b8c6da;font-size:11px}
     #viewport{position:absolute;inset:0}#viewport canvas{display:block;width:100%;height:100%}.hint{position:absolute;bottom:12px;left:12px;padding:7px 10px;border:1px solid #39455a;border-radius:7px;background:#171e2bcc;color:#9eabc0;font-size:10px;pointer-events:none}
-    .properties{overflow:auto;flex:1}.prop-group{padding:12px;border-bottom:1px solid var(--line)}.prop-title{font-size:11px;font-weight:750;color:#cbd6e6;margin-bottom:10px}.field{display:grid;grid-template-columns:75px 1fr;align-items:center;gap:7px;margin:8px 0}.field label{font-size:11px;color:var(--muted)}.field input,.field select{width:100%;min-width:0;background:#111722;border:1px solid var(--line);border-radius:6px;padding:6px 7px;outline:none}.field input:focus,.field select:focus{border-color:var(--accent)}.xyz{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.xyz input{width:100%;min-width:0;text-align:center}.color-line{display:flex;align-items:center;gap:8px}.color-line input[type=color]{width:42px;height:29px;padding:2px;background:#111722;border:1px solid var(--line);border-radius:6px}.color-line input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}.small-note{font-size:10px;color:var(--muted);margin-top:7px}
+    .properties{overflow:auto;flex:1}.prop-group{padding:12px;border-bottom:1px solid var(--line)}.prop-title{font-size:11px;font-weight:750;color:#cbd6e6;margin-bottom:10px}.mesh-mode-buttons,.mesh-edit-actions{display:flex;gap:5px;margin:7px 0}.mesh-mode-buttons button,.mesh-edit-actions button{flex:1;padding:6px 5px;font-size:10px}.mesh-mode-buttons button.active{background:#385b8e;border-color:#668ed0}.mesh-edit-actions button:disabled{opacity:.38;cursor:not-allowed}.field{display:grid;grid-template-columns:75px 1fr;align-items:center;gap:7px;margin:8px 0}.field label{font-size:11px;color:var(--muted)}.field input,.field select{width:100%;min-width:0;background:#111722;border:1px solid var(--line);border-radius:6px;padding:6px 7px;outline:none}.field input:focus,.field select:focus{border-color:var(--accent)}.xyz{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.xyz input{width:100%;min-width:0;text-align:center}.color-line{display:flex;align-items:center;gap:8px}.color-line input[type=color]{width:42px;height:29px;padding:2px;background:#111722;border:1px solid var(--line);border-radius:6px}.color-line input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}.small-note{font-size:10px;color:var(--muted);margin-top:7px}
     .timeline-head{height:39px;display:flex;align-items:center;gap:7px;padding:0 10px;border-bottom:1px solid var(--line);flex:none}.timeline-head strong{font-size:11px;letter-spacing:.8px;text-transform:uppercase;margin-right:8px}.timeline-head button{padding:5px 8px;font-size:11px}.timeline-head select{max-width:135px;background:#111722;border:1px solid var(--line);border-radius:5px;padding:5px;color:var(--text);font-size:11px}.timeline-head{overflow-x:auto;white-space:nowrap}.duration-control{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px;white-space:nowrap}.duration-control input{width:54px;background:#111722;border:1px solid var(--line);border-radius:5px;padding:4px;color:var(--text)}.timeline-body{display:grid;grid-template-columns:150px minmax(0,1fr);min-height:0;flex:1}.track-labels{border-right:1px solid var(--line);overflow:auto}.track-label{height:32px;padding:8px 10px;border-bottom:1px solid #2a3342;color:#c5d0e0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tracks{position:relative;overflow:auto;background:repeating-linear-gradient(90deg,transparent 0,transparent 49px,#283142 50px)}.ruler{height:25px;border-bottom:1px solid var(--line);display:flex;position:sticky;top:0;background:#1b2230;z-index:1}.ruler span{width:50px;flex:none;padding:5px 0 0 5px;color:var(--muted);font-size:10px;border-left:1px solid #30394b}.track{height:32px;border-bottom:1px solid #2a3342;position:relative;min-width:800px}.track-playhead{position:absolute;top:0;bottom:0;width:1px;background:#ff7b83;z-index:2;pointer-events:none}.key{z-index:3}.key.active{background:#fff;border-color:#fff;box-shadow:0 0 0 3px #f3c56a55}.playhead{position:absolute;top:0;bottom:0;width:1px;background:#ff7b83;z-index:3;pointer-events:none}.playhead:before{content:"";position:absolute;top:0;left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:7px solid #ff7b83}.key{position:absolute;top:11px;width:9px;height:9px;background:#f3c56a;transform:rotate(45deg);border:1px solid #ffe0a0;cursor:pointer}.timeline-empty{padding:20px;color:var(--muted);font-size:11px}
     .statusbar{position:absolute;bottom:0;left:0;right:0;height:23px;background:#151b26;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#8290a5;font-size:10px;z-index:4}.center{padding-bottom:23px}
     .toast{position:fixed;bottom:34px;left:50%;transform:translateX(-50%);padding:9px 14px;background:#27374e;border:1px solid #5375a5;border-radius:8px;z-index:20;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
@@ -106,13 +106,21 @@
   const transform = new TransformControls(camera,renderer.domElement);
   scene.add(transform.getHelper());
   transform.addEventListener('dragging-changed',e=>orbit.enabled=!e.value);
-  transform.addEventListener('objectChange',()=>{if(selected)renderProperties();});
+  transform.addEventListener('objectChange',()=>{
+    if(editMode==='vertex'&&activeVertexHandle)syncEditedVertex();
+    if(selected&&editMode!=='vertex')renderProperties();
+  });
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const objects = [];
   const groups = [];
   let selected = null;
   let draggedNode = null;
+  let editMode = "object";
+  let vertexHandleGroup = null;
+  let activeVertexHandle = null;
+  let selectedFace = null;
+  let faceHighlight = null;
   let objectCounter = 0;
   let groupCounter = 0;
   let showGrid = true;
@@ -164,6 +172,8 @@
     selectObject(mesh);renderTree();toast(mesh.name+' criado');
   }
   function selectObject(object){
+    if(object!==selected)clearMeshEditHelpers();
+    if(object!==selected)editMode="object";
     selected=object||null;transform.detach();
     if(selected){
       transform.attach(selected);
@@ -355,6 +365,194 @@
     ['x','y','z'].forEach(axis=>wrap.appendChild(numberInput(vector[axis],v=>onChange(axis,v))));
     return wrap;
   }
+
+  function measureGeometry(mesh){
+    mesh.geometry.computeBoundingBox();
+    const size=mesh.geometry.boundingBox.getSize(new THREE.Vector3());
+    return new THREE.Vector3(size.x*Math.abs(mesh.scale.x),size.y*Math.abs(mesh.scale.y),size.z*Math.abs(mesh.scale.z));
+  }
+  function clearFaceHighlight(){
+    if(faceHighlight){
+      faceHighlight.parent?.remove(faceHighlight);
+      faceHighlight.geometry?.dispose();
+      faceHighlight.material?.dispose();
+      faceHighlight=null;
+    }
+    selectedFace=null;
+  }
+  function clearVertexHandles(){
+    if(vertexHandleGroup){
+      if(transform.object&&vertexHandleGroup.children.includes(transform.object))transform.detach();
+      vertexHandleGroup.children.forEach(handle=>{handle.geometry?.dispose();handle.material?.dispose();});
+      vertexHandleGroup.parent?.remove(vertexHandleGroup);
+      vertexHandleGroup=null;
+      activeVertexHandle=null;
+    }
+  }
+  function clearMeshEditHelpers(){clearVertexHandles();clearFaceHighlight();}
+  function setEditMode(mode){
+    if(!selected||!selected.isMesh)return toast('Selecione uma malha para editar');
+    clearMeshEditHelpers();
+    editMode=mode;
+    if(mode==='vertex'){
+      createVertexHandles();
+      transform.setMode('translate');
+      document.querySelectorAll('[data-mode]').forEach(button=>button.classList.toggle('active',button.dataset.mode==='translate'));
+    }else if(mode==='face')transform.detach();
+    else transform.attach(selected);
+    renderProperties();
+    toast(mode==='vertex'?'Modo de edição de vértices':mode==='face'?'Modo de seleção de faces':'Modo de objeto');
+  }
+  function createVertexHandles(){
+    clearVertexHandles();
+    if(!selected||!selected.isMesh)return;
+    const position=selected.geometry.getAttribute('position');
+    if(!position)return;
+    vertexHandleGroup=new THREE.Group();
+    vertexHandleGroup.name='FGP Vertex Handles';
+    const unique=new Map();
+    const precision=100000;
+    for(let index=0;index<position.count;index++){
+      const point=new THREE.Vector3().fromBufferAttribute(position,index);
+      const key=[point.x,point.y,point.z].map(value=>Math.round(value*precision)).join(',');
+      if(unique.has(key))continue;
+      const handle=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:0xffc66d,depthTest:false}));
+      handle.position.copy(point);
+      handle.userData.vertexKey=key;
+      handle.userData.sourcePosition=point.clone();
+      handle.renderOrder=20;
+      unique.set(key,handle);
+      vertexHandleGroup.add(handle);
+    }
+    selected.add(vertexHandleGroup);
+  }
+  function syncEditedVertex(){
+    if(!selected||!activeVertexHandle)return;
+    const position=selected.geometry.getAttribute('position');
+    const source=activeVertexHandle.userData.sourcePosition;
+    const moved=activeVertexHandle.position;
+    for(let index=0;index<position.count;index++){
+      const current=new THREE.Vector3().fromBufferAttribute(position,index);
+      if(current.distanceToSquared(source)<1e-8)position.setXYZ(index,moved.x,moved.y,moved.z);
+    }
+    position.needsUpdate=true;
+    selected.geometry.computeVertexNormals();
+    selected.geometry.computeBoundingBox();
+    selected.geometry.computeBoundingSphere();
+    activeVertexHandle.userData.sourcePosition.copy(moved);
+  }
+  function selectVertexHandle(handle){
+    if(!handle)return;
+    if(activeVertexHandle&&activeVertexHandle!==handle)activeVertexHandle.material.color.set(0xffc66d);
+    activeVertexHandle=handle;
+    activeVertexHandle.material.color.set(0x74e0ff);
+    transform.attach(handle);
+  }
+  function faceVertexIndices(geometry,faceIndex){
+    const start=faceIndex*3;
+    if(geometry.index)return [geometry.index.getX(start),geometry.index.getX(start+1),geometry.index.getX(start+2)];
+    return [start,start+1,start+2];
+  }
+  function highlightSelectedFace(mesh,faceIndex){
+    clearFaceHighlight();
+    const position=mesh.geometry.getAttribute('position');
+    if(!position)return;
+    const indices=faceVertexIndices(mesh.geometry,faceIndex);
+    if(indices.some(index=>index>=position.count))return;
+    const points=indices.map(index=>new THREE.Vector3().fromBufferAttribute(position,index));
+    const geometry=new THREE.BufferGeometry().setFromPoints([...points,points[0]]);
+    const material=new THREE.LineBasicMaterial({color:0xffc45e,depthTest:false,transparent:true,linewidth:2});
+    faceHighlight=new THREE.Line(geometry,material);
+    faceHighlight.name='FGP Selected Face';
+    faceHighlight.renderOrder=30;
+    faceHighlight.raycast=()=>{};
+    mesh.add(faceHighlight);
+    selectedFace={mesh,faceIndex};
+  }
+  function subdivideGeometry(sourceGeometry){
+    const geometry=sourceGeometry.index?sourceGeometry.toNonIndexed():sourceGeometry.clone();
+    const position=geometry.getAttribute('position');
+    if(!position||position.count%3!==0)throw new Error('A malha precisa ser triangular.');
+    const attributes=Object.entries(geometry.attributes);
+    const output=Object.fromEntries(attributes.map(([name])=>[name,[]]));
+    const read=(attribute,index)=>{
+      const values=[];
+      for(let component=0;component<attribute.itemSize;component++)values.push(attribute.array[index*attribute.itemSize+component]);
+      return values;
+    };
+    const midpoint=(a,b)=>a.map((value,index)=>(value+b[index])*.5);
+    const emit=vertex=>attributes.forEach(([name])=>output[name].push(...vertex[name]));
+    for(let index=0;index<position.count;index+=3){
+      const a={},b={},c={};
+      attributes.forEach(([name,attribute])=>{a[name]=read(attribute,index);b[name]=read(attribute,index+1);c[name]=read(attribute,index+2);});
+      const ab={},bc={},ca={};
+      attributes.forEach(([name])=>{ab[name]=midpoint(a[name],b[name]);bc[name]=midpoint(b[name],c[name]);ca[name]=midpoint(c[name],a[name]);});
+      [[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]].forEach(triangle=>triangle.forEach(emit));
+    }
+    const result=new THREE.BufferGeometry();
+    attributes.forEach(([name,attribute])=>{
+      result.setAttribute(name,new THREE.BufferAttribute(new attribute.array.constructor(output[name]),attribute.itemSize,attribute.normalized));
+    });
+    if(result.getAttribute('normal'))result.computeVertexNormals();
+    result.computeBoundingBox();result.computeBoundingSphere();
+    return result;
+  }
+  function subdivideSelectedMesh(){
+    if(!selected||!selected.isMesh)return toast('Selecione uma malha primeiro');
+    try{
+      clearMeshEditHelpers();
+      const oldGeometry=selected.geometry;
+      selected.geometry=subdivideGeometry(oldGeometry);
+      oldGeometry.dispose();
+      if(editMode==='vertex')createVertexHandles();
+      renderProperties();
+      toast('Malha subdividida em 4 triângulos por face');
+    }catch(error){toast('Não foi possível subdividir: '+error.message);}
+  }
+  function extrudeSelectedFace(){
+    if(!selectedFace||!selected||selectedFace.mesh!==selected)return toast('Selecione uma face primeiro');
+    const distance=Math.max(-100,Math.min(100,Number($('extrudeDistance')?.value)||0));
+    if(Math.abs(distance)<1e-5)return toast('Informe uma distância de extrusão');
+    const mesh=selected;
+    const geometry=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone();
+    const position=geometry.getAttribute('position');
+    const start=selectedFace.faceIndex*3;
+    if(start+2>=position.count){geometry.dispose();return toast('A face selecionada não existe mais');}
+    const points=[
+      new THREE.Vector3().fromBufferAttribute(position,start),
+      new THREE.Vector3().fromBufferAttribute(position,start+1),
+      new THREE.Vector3().fromBufferAttribute(position,start+2)
+    ];
+    const normal=points[1].clone().sub(points[0]).cross(points[2].clone().sub(points[0])).normalize();
+    const offset=normal.multiplyScalar(distance);
+    const top=points.map(point=>point.clone().add(offset));
+    const vertices=[];
+    for(let index=0;index<position.count;index+=3){
+      if(index===start)continue;
+      for(let vertex=0;vertex<3;vertex++){
+        const point=new THREE.Vector3().fromBufferAttribute(position,index+vertex);
+        vertices.push(point.x,point.y,point.z);
+      }
+    }
+    const triangles=[
+      [points[0],points[1],top[1]],[points[0],top[1],top[0]],
+      [points[1],points[2],top[2]],[points[1],top[2],top[1]],
+      [points[2],points[0],top[0]],[points[2],top[0],top[2]],
+      [top[0],top[1],top[2]]
+    ];
+    triangles.forEach(triangle=>triangle.forEach(point=>vertices.push(point.x,point.y,point.z)));
+    geometry.dispose();
+    clearMeshEditHelpers();
+    const newGeometry=new THREE.BufferGeometry();
+    newGeometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+    newGeometry.computeVertexNormals();newGeometry.computeBoundingBox();newGeometry.computeBoundingSphere();
+    const oldGeometry=mesh.geometry;
+    mesh.geometry=newGeometry;oldGeometry.dispose();
+    editMode='face';
+    renderProperties();
+    toast('Face extrudida');
+  }
+
   function renderProperties(){
     const root=$('properties');root.innerHTML='';
     if(!selected){root.innerHTML='<div class="empty">Selecione um objeto para editar suas propriedades.</div>';return;}
@@ -374,6 +572,48 @@
     transformGroup.appendChild(field('Rotação °',xyzInputs({x:THREE.MathUtils.radToDeg(rot.x),y:THREE.MathUtils.radToDeg(rot.y),z:THREE.MathUtils.radToDeg(rot.z)},(a,v)=>{obj.rotation[a]=THREE.MathUtils.degToRad(v);})));
     transformGroup.appendChild(field('Escala',xyzInputs(obj.scale,(a,v)=>{obj.scale[a]=Math.max(.001,v);})));
     root.appendChild(transformGroup);
+
+    if(obj.isMesh&&obj.geometry){
+      const dimensions=measureGeometry(obj);
+      const geometryGroup=document.createElement('div');geometryGroup.className='prop-group';
+      const geometryTitle=document.createElement('div');geometryTitle.className='prop-title';geometryTitle.textContent='Dimensões da malha';geometryGroup.appendChild(geometryTitle);
+      const sizeVector={x:dimensions.x,y:dimensions.y,z:dimensions.z};
+      geometryGroup.appendChild(field('L × A × P',xyzInputs(sizeVector,(axis,value)=>{
+        const geometrySize=measureGeometry(obj);
+        const base=geometrySize[axis];
+        if(base>0)obj.scale[axis]*=Math.max(.001,value)/base;
+        renderProperties();
+      })));
+      const note=document.createElement('div');note.className='small-note';note.textContent='Dimensões locais considerando a escala do objeto.';geometryGroup.appendChild(note);
+      root.appendChild(geometryGroup);
+
+      const editGroup=document.createElement('div');editGroup.className='prop-group';
+      const editTitle=document.createElement('div');editTitle.className='prop-title';editTitle.textContent='Edição de malha';editGroup.appendChild(editTitle);
+      const modes=document.createElement('div');modes.className='mesh-mode-buttons';
+      [['object','Objeto'],['vertex','Vértices'],['face','Faces']].forEach(([mode,label])=>{
+        const button=document.createElement('button');button.textContent=label;
+        button.className=editMode===mode?'active':'';
+        button.addEventListener('click',()=>setEditMode(mode));
+        modes.appendChild(button);
+      });
+      editGroup.appendChild(modes);
+      const actions=document.createElement('div');actions.className='mesh-edit-actions';
+      const subdivide=document.createElement('button');subdivide.textContent='Subdividir malha';
+      subdivide.addEventListener('click',subdivideSelectedMesh);
+      actions.appendChild(subdivide);
+      const extrude=document.createElement('button');extrude.textContent='Extrudar face';extrude.disabled=!(selectedFace&&selectedFace.mesh===obj);
+      extrude.addEventListener('click',()=>extrudeSelectedFace());
+      actions.appendChild(extrude);
+      editGroup.appendChild(actions);
+      const distanceRow=document.createElement('div');distanceRow.className='field';
+      const distanceLabel=document.createElement('label');distanceLabel.textContent='Extrusão';
+      const distanceInput=document.createElement('input');distanceInput.type='number';distanceInput.step='.1';distanceInput.value='0.5';distanceInput.id='extrudeDistance';
+      distanceRow.append(distanceLabel,distanceInput);editGroup.appendChild(distanceRow);
+      const editNote=document.createElement('div');editNote.className='small-note';
+      editNote.textContent=editMode==='vertex'?'Arraste um ponto para alterar todos os vértices coincidentes.':editMode==='face'?'Clique em um triângulo da malha para selecioná-lo e extrudar.':'Escolha um modo para editar a geometria.';
+      editGroup.appendChild(editNote);
+      root.appendChild(editGroup);
+    }
 
     if(!obj.isMesh||!obj.material)return;
     const matGroup=document.createElement('div');matGroup.className='prop-group';
@@ -811,8 +1051,25 @@
     pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
     pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
     raycaster.setFromCamera(pointer,camera);
+    if(editMode==='vertex'&&selected&&vertexHandleGroup){
+      const vertexHits=raycaster.intersectObjects(vertexHandleGroup.children,false);
+      if(vertexHits.length){selectVertexHandle(vertexHits[0].object);return;}
+    }
     const hits=raycaster.intersectObjects(objects,false);
-    if(hits.length)selectObject(hits[0].object);
+    if(!hits.length)return;
+    if(editMode==='face'){
+      if(hits[0].object!==selected)selectObject(hits[0].object);
+      transform.detach();
+      highlightSelectedFace(hits[0].object,hits[0].faceIndex);
+      renderProperties();
+      return;
+    }
+    if(editMode==='vertex'&&hits[0].object!==selected){
+      selectObject(hits[0].object);
+      setEditMode('vertex');
+      return;
+    }
+    selectObject(hits[0].object);
   });
   window.addEventListener('keydown',event=>{
     if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
