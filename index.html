@@ -41,7 +41,7 @@
   <div class="brand"><div class="logo">F</div><div>FGP 3D MODELS CREATOR<small>MODELING ESSENTIALS · v0.7.0</small></div></div>
   <div class="top-actions">
     <button id="undoBtn" title="Desfazer (Ctrl+Z)" disabled>↶</button><button id="redoBtn" title="Refazer (Ctrl+Y)" disabled>↷</button>
-    <button id="newSceneBtn">Novo projeto</button><button id="duplicateBtn">Duplicar</button><button id="deleteBtn">Excluir</button><button class="primary" id="exportBtn">⇩ Exportar modelo</button>
+    <button id="newSceneBtn">Novo projeto</button><button id="importModelBtn">⇧ Importar 3D</button><input id="modelFileInput" type="file" accept=".glb,.gltf,.fbx,.obj" multiple hidden><button id="duplicateBtn">Duplicar</button><button id="deleteBtn">Excluir</button><button class="primary" id="exportBtn">⇩ Exportar modelo</button>
   </div>
 </header>
 <main class="workspace" id="workspace">
@@ -90,7 +90,7 @@
     <div class="properties" id="properties"><div class="empty">Selecione um objeto para editar suas propriedades.</div></div>
   </aside>
   <section class="panel timeline">
-    <div class="timeline-head"><strong>Timeline</strong><button id="addAnimationBtn">＋ Animação</button><select id="animationSelect" aria-label="Selecionar animação"><option value="">Sem animações</option></select><button id="addKeyBtn">◆ Keyframe</button><button id="removeKeyBtn">Excluir key</button><button id="playBtn">▶ Reproduzir</button><button id="stopBtn">■ Parar</button><button id="removeAnimationBtn">Excluir animação</button><button id="exportAnimationBtn">⇩ .animation.js</button><label class="duration-control">Duração <input id="durationInput" type="number" min="0.1" max="600" step="0.5" value="10"> s</label><span id="timeLabel" style="margin-left:auto;color:var(--muted);font-size:11px">0.00 / 10.00 s</span></div>
+    <div class="timeline-head"><strong>Timeline</strong><button id="addAnimationBtn">＋ Animação</button><select id="animationSelect" aria-label="Selecionar animação"><option value="">Sem animações</option></select><button id="addKeyBtn">◆ Keyframe</button><button id="removeKeyBtn">Excluir key</button><button id="playBtn">▶ Reproduzir</button><button id="stopBtn">■ Parar</button><button id="removeAnimationBtn">Excluir animação</button><button id="exportAnimationBtn">⇩ .animation.js</button><select id="importedAnimationSelect" aria-label="Animações do modelo"><option value="">Animações importadas</option></select><button id="playImportedAnimationBtn">▶ Modelo</button><button id="stopImportedAnimationBtn">■ Modelo</button><label class="duration-control">Duração <input id="durationInput" type="number" min="0.1" max="600" step="0.5" value="10"> s</label><span id="timeLabel" style="margin-left:auto;color:var(--muted);font-size:11px">0.00 / 10.00 s</span></div>
     <div class="timeline-body">
       <div class="track-labels" id="trackLabels"><div class="track-label">Sem animações</div></div>
       <div class="tracks" id="tracks"><div class="timeline-empty">A timeline será usada para animar os objetos. O sistema de keyframes será ativado na próxima etapa.</div></div>
@@ -102,6 +102,9 @@
   import * as THREE from 'three';
   import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
   import {TransformControls} from 'three/addons/controls/TransformControls.js';
+  import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+  import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+  import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
 
   const $ = id => document.getElementById(id);
   const workspace = $('workspace');
@@ -212,6 +215,9 @@
   let groupCounter = 0;
   let showGrid = true;
   const animations = [];
+  const importedAnimations = [];
+  let activeImportedAnimation = null;
+  let importedAnimationPlaying = false;
   let activeAnimationId = null;
   let currentTime = 0;
   let isPlaying = false;
@@ -396,6 +402,71 @@
     selectObject(pasted);renderTimeline();
     commitHistory(before);
     toast('Colado: '+pasted.name);
+  }
+
+  function registerImportedRoot(root,sourceName){
+    const before=captureHistoryState();
+    clearMeshEditHelpers();editMode='object';
+    const container=new THREE.Group();container.name=sourceName.replace(/\\.[^.]+$/,'')||'Modelo importado';
+    container.userData={fgpGroup:true,fgpId:'group-'+(++groupCounter),fgpImported:true};
+    container.add(root);scene.add(container);groups.push(container);
+    root.traverse(node=>{
+      if(node.isMesh){
+        node.userData={...node.userData,fgpId:'obj-'+(++objectCounter),fgpImported:true};
+        node.castShadow=true;node.receiveShadow=true;objects.push(node);
+      }else if(node.isSkinnedMesh){node.castShadow=true;node.receiveShadow=true;}
+    });
+    selectObject(container);renderTree();commitHistory(before);
+    toast('Modelo importado: '+container.name);
+    return container;
+  }
+  function importModelFiles(files){
+    const selectedFiles=[...files];if(!selectedFiles.length)return;
+    const urls=new Map();
+    selectedFiles.forEach(file=>urls.set(file.name,URL.createObjectURL(file)));
+    const manager=new THREE.LoadingManager();
+    manager.setURLModifier(url=>{
+      const clean=decodeURIComponent(url.split(/[?#]/)[0]).split('/').pop();
+      return urls.get(clean)||url;
+    });
+    const file=selectedFiles.find(item=>/\\.(glb|gltf|fbx|obj)$/i.test(item.name));
+    if(!file){selectedFiles.forEach(item=>URL.revokeObjectURL(urls.get(item.name)));return toast('Formato não suportado');}
+    const ext=file.name.split('.').pop().toLowerCase();
+    const finish=(root,clips=[])=>{
+      const container=registerImportedRoot(root,file.name);
+      clips.forEach((clip,index)=>{
+        const mixer=new THREE.AnimationMixer(root);
+        importedAnimations.push({id:'imported-'+Date.now()+'-'+index,name:clip.name||('Animação '+(index+1)),clip,mixer,root,container,action:null});
+      });
+      if(clips.length){renderImportedAnimationOptions();toast(clips.length+' animação(ões) importada(s)');}
+      selectedFiles.forEach(item=>URL.revokeObjectURL(urls.get(item.name)));
+    };
+    const fail=error=>{console.error('Falha ao importar modelo:',error);selectedFiles.forEach(item=>URL.revokeObjectURL(urls.get(item.name)));toast('Falha ao importar. Verifique o arquivo e suas dependências.');};
+    try{
+      if(ext==='glb'||ext==='gltf'){
+        new GLTFLoader(manager).load(urls.get(file.name),gltf=>finish(gltf.scene||gltf.scenes[0],gltf.animations||[]),undefined,fail);
+      }else if(ext==='fbx'){
+        new FBXLoader(manager).load(urls.get(file.name),root=>finish(root,root.animations||[]),undefined,fail);
+      }else if(ext==='obj'){
+        new OBJLoader(manager).load(urls.get(file.name),root=>finish(root,[]),undefined,fail);
+      }
+    }catch(error){fail(error);}
+  }
+  function renderImportedAnimationOptions(){
+    const select=$('importedAnimationSelect');if(!select)return;
+    select.innerHTML='<option value="">Animações importadas</option>';
+    importedAnimations.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.container.name+' · '+item.name;select.appendChild(option);});
+  }
+  function playImportedAnimation(){
+    const item=importedAnimations.find(entry=>entry.id===$('importedAnimationSelect').value);
+    if(!item)return toast('Importe um modelo com animações e selecione uma delas');
+    importedAnimations.forEach(entry=>{entry.action?.stop();});
+    item.action=item.mixer.clipAction(item.clip);item.action.reset().play();item.action.setLoop(THREE.LoopRepeat,Infinity);
+    activeImportedAnimation=item;importedAnimationPlaying=true;toast('Reproduzindo: '+item.name);
+  }
+  function stopImportedAnimation(){
+    importedAnimations.forEach(item=>{item.action?.stop();item.mixer.stopAllAction();});
+    importedAnimationPlaying=false;activeImportedAnimation=null;toast('Animações importadas pausadas');
   }
 
   function addPrimitive(type){
@@ -1357,6 +1428,7 @@
   function togglePlayback(){
     const animation=getActiveAnimation();
     if(!animation||!animation.tracks.length)return toast('Adicione pelo menos um keyframe');
+    if(importedAnimationPlaying&&activeImportedAnimation)activeImportedAnimation.mixer.update(delta);
     if(isPlaying){isPlaying=false;updateTimeDisplay();return;}
     if(currentTime>=animation.duration){
       currentTime=0;
@@ -1505,6 +1577,10 @@
   $('playBtn').addEventListener('click',togglePlayback);
   $('stopBtn').addEventListener('click',stopPlayback);
   $('exportAnimationBtn').addEventListener('click',exportAnimation);
+  $('importModelBtn').addEventListener('click',()=>$('modelFileInput').click());
+  $('modelFileInput').addEventListener('change',event=>{importModelFiles(event.target.files);event.target.value='';});
+  $('playImportedAnimationBtn').addEventListener('click',playImportedAnimation);
+  $('stopImportedAnimationBtn').addEventListener('click',stopImportedAnimation);
   $('durationInput').addEventListener('change',()=>{
     const animation=getActiveAnimation();if(!animation)return;
     const requested=THREE.MathUtils.clamp(Number($('durationInput').value)||10,.1,600);
