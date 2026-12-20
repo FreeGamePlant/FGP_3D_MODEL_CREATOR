@@ -172,6 +172,7 @@
   const undoStack=[];
   const redoStack=[];
   let clipboardNode=null;
+  let historySuppressed=false;
   let transformHistoryBefore=null;
   function cloneManagedTree(root){
     const copy=root.clone(true);
@@ -204,6 +205,7 @@
   }
   function commitHistory(before){
     if(!before)return;
+    if(historySuppressed){disposeHistoryState(before);return;}
     undoStack.push(before);
     if(undoStack.length>HISTORY_LIMIT){
       const expired=undoStack.shift();
@@ -418,7 +420,8 @@
     const group=selected;
     const parent=group.parent||scene;
     const children=managedChildren(group);
-    children.forEach(child=>reparentNode(child,parent));
+    historySuppressed=true;
+    try{children.forEach(child=>reparentNode(child,parent));}finally{historySuppressed=false;}
     parent.remove(group);
     groups.splice(groups.indexOf(group),1);
     animations.forEach(animation=>{
@@ -671,12 +674,12 @@
     if(!selectedFace||!selected||selectedFace.mesh!==selected)return toast('Selecione uma face primeiro');
     const distance=Math.max(-100,Math.min(100,Number($('extrudeDistance')?.value)||0));
     if(Math.abs(distance)<1e-5)return toast('Informe uma distância de extrusão');
-    const historyBefore=captureHistoryState();
     const mesh=selected;
     const geometry=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone();
     const position=geometry.getAttribute('position');
     const start=selectedFace.faceIndex*3;
     if(start+2>=position.count){geometry.dispose();return toast('A face selecionada não existe mais');}
+    const historyBefore=captureHistoryState();
     const points=[
       new THREE.Vector3().fromBufferAttribute(position,start),
       new THREE.Vector3().fromBufferAttribute(position,start+1),
@@ -1183,7 +1186,7 @@
     objects.forEach(object=>{object.parent?.remove(object);object.geometry?.dispose();if(Array.isArray(object.material))object.material.forEach(material=>material.dispose());else object.material?.dispose();});
     groups.forEach(group=>group.parent?.remove(group));objects.length=0;groups.length=0;
     objectCounter=0;groupCounter=0;animations.length=0;activeAnimationId=null;currentTime=0;isPlaying=false;selectedKeyframe=null;
-    selectObject(null);renderTimeline();clearHistory();commitHistory(historyBefore);toast('Nova cena criada');
+    selectObject(null);renderTimeline();commitHistory(historyBefore);toast('Nova cena criada');
   }});
   $('addAnimationBtn').addEventListener('click',addAnimation);
   $('animationSelect').addEventListener('change',()=>{
