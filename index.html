@@ -204,21 +204,12 @@
   }
   function commitHistory(before){
     if(!before)return;
-    const after=captureHistoryState();
-    const signature=state=>JSON.stringify({
-      roots:state.roots.map(root=>root.toJSON()),
-      animations:state.animations,objectCounter:state.objectCounter,groupCounter:state.groupCounter
-    });
-    if(signature(before)===signature(after)){
-      before.roots.forEach(root=>disposeNodeTree(root));
-      updateHistoryButtons();return;
-    }
     undoStack.push(before);
     if(undoStack.length>HISTORY_LIMIT){
       const expired=undoStack.shift();
-      expired.roots.forEach(root=>disposeNodeTree(root));
+      disposeHistoryState(expired);
     }
-    redoStack.splice(0).forEach(state=>state.roots.forEach(root=>disposeNodeTree(root)));
+    redoStack.splice(0).forEach(disposeHistoryState);
     updateHistoryButtons();
   }
   function disposeHistoryState(state){
@@ -275,6 +266,7 @@
   }
   function copySelected(){
     if(!selected)return toast('Selecione um objeto ou grupo para copiar');
+    if(clipboardNode)disposeHistoryState({roots:[clipboardNode]});
     clipboardNode=cloneManagedTree(selected);
     toast('Copiado: '+selected.name);
   }
@@ -377,7 +369,6 @@
     });
   }
   function reparentNode(node,newParent){
-    const historyBefore=captureHistoryState();
     if(!node||!isManagedNode(node)||!newParent)return false;
     if(node===newParent)return false;
     let containsTarget=false;
@@ -385,6 +376,7 @@
     if(containsTarget)return false;
     const oldParent=node.parent||scene;
     if(oldParent===newParent)return true;
+    const historyBefore=captureHistoryState();
     isPlaying=false;
     const active=getActiveAnimation();
     if(active)applyAnimationAtTime(active,currentTime);
@@ -663,6 +655,7 @@
   }
   function subdivideSelectedMesh(){
     if(!selected||!selected.isMesh)return toast('Selecione uma malha primeiro');
+    const historyBefore=captureHistoryState();
     try{
       clearMeshEditHelpers();
       const oldGeometry=selected.geometry;
@@ -670,14 +663,15 @@
       oldGeometry.dispose();
       if(editMode==='vertex')createVertexHandles();
       renderProperties();
+      commitHistory(historyBefore);
       toast('Malha subdividida em 4 triângulos por face');
     }catch(error){toast('Não foi possível subdividir: '+error.message);}
   }
   function extrudeSelectedFace(){
     if(!selectedFace||!selected||selectedFace.mesh!==selected)return toast('Selecione uma face primeiro');
-    const historyBefore=captureHistoryState();
     const distance=Math.max(-100,Math.min(100,Number($('extrudeDistance')?.value)||0));
     if(Math.abs(distance)<1e-5)return toast('Informe uma distância de extrusão');
+    const historyBefore=captureHistoryState();
     const mesh=selected;
     const geometry=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone();
     const position=geometry.getAttribute('position');
@@ -1125,7 +1119,9 @@
     if(!selected)return toast('Selecione um objeto primeiro');
     copySelected();
     pasteSelected();
-    return;
+  }
+  function legacyDuplicateSelected(){
+    if(!selected)return toast('Selecione um objeto primeiro');
     clearMeshEditHelpers();editMode='object';
     const copy=selected.clone(true);
     copy.name=selected.name+' cópia';
