@@ -503,6 +503,7 @@
       normals.needsUpdate=true;
     }else result.computeVertexNormals();
     result.computeBoundingBox();result.computeBoundingSphere();
+    geometry.dispose();
     return result;
   }
   function subdivideSelectedMesh(){
