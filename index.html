@@ -393,6 +393,7 @@
   function setEditMode(mode){
     if(!selected||!selected.isMesh)return toast('Selecione uma malha para editar');
     clearMeshEditHelpers();
+    transform.detach();
     editMode=mode;
     if(mode==='vertex'){
       createVertexHandles();
@@ -493,7 +494,14 @@
     attributes.forEach(([name,attribute])=>{
       result.setAttribute(name,new THREE.BufferAttribute(new attribute.array.constructor(output[name]),attribute.itemSize,attribute.normalized));
     });
-    if(result.getAttribute('normal'))result.computeVertexNormals();
+    const normals=result.getAttribute('normal');
+    if(normals){
+      for(let index=0;index<normals.count;index++){
+        const normal=new THREE.Vector3().fromBufferAttribute(normals,index).normalize();
+        normals.setXYZ(index,normal.x,normal.y,normal.z);
+      }
+      normals.needsUpdate=true;
+    }else result.computeVertexNormals();
     result.computeBoundingBox();result.computeBoundingSphere();
     return result;
   }
@@ -584,7 +592,7 @@
         if(base>0)obj.scale[axis]*=Math.max(.001,value)/base;
         renderProperties();
       })));
-      const note=document.createElement('div');note.className='small-note';note.textContent='Dimensões locais considerando a escala do objeto.';geometryGroup.appendChild(note);
+      const note=document.createElement('div');note.className='small-note';note.textContent='Dimensões da geometria após a escala do objeto.';geometryGroup.appendChild(note);
       root.appendChild(geometryGroup);
 
       const editGroup=document.createElement('div');editGroup.className='prop-group';
@@ -1068,9 +1076,11 @@
       renderProperties();
       return;
     }
-    if(editMode==='vertex'&&hits[0].object!==selected){
-      selectObject(hits[0].object);
-      setEditMode('vertex');
+    if(editMode==='vertex'){
+      if(hits[0].object!==selected){
+        selectObject(hits[0].object);
+        setEditMode('vertex');
+      }
       return;
     }
     selectObject(hits[0].object);
