@@ -20,7 +20,7 @@
     .empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px}.viewport-toolbar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;align-items:center;z-index:2;pointer-events:none}.viewport-toolbar>*{pointer-events:auto}.tool-group{display:flex;gap:4px;padding:4px;background:#171e2bcc;border:1px solid #39455a;border-radius:9px;backdrop-filter:blur(10px)}.tool-group button{padding:6px 9px;border:0;background:transparent;font-size:12px}.tool-group button.active{background:#385b8e;color:white}.view-label{margin-left:auto;background:#171e2bcc;border:1px solid #39455a;padding:7px 10px;border-radius:8px;color:#b8c6da;font-size:11px}
     #viewport{position:absolute;inset:0}#viewport canvas{display:block;width:100%;height:100%}.hint{position:absolute;bottom:12px;left:12px;padding:7px 10px;border:1px solid #39455a;border-radius:7px;background:#171e2bcc;color:#9eabc0;font-size:10px;pointer-events:none}
     .properties{overflow:auto;flex:1}.prop-group{padding:12px;border-bottom:1px solid var(--line)}.prop-title{font-size:11px;font-weight:750;color:#cbd6e6;margin-bottom:10px}.field{display:grid;grid-template-columns:75px 1fr;align-items:center;gap:7px;margin:8px 0}.field label{font-size:11px;color:var(--muted)}.field input,.field select{width:100%;min-width:0;background:#111722;border:1px solid var(--line);border-radius:6px;padding:6px 7px;outline:none}.field input:focus,.field select:focus{border-color:var(--accent)}.xyz{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.xyz input{width:100%;min-width:0;text-align:center}.color-line{display:flex;align-items:center;gap:8px}.color-line input[type=color]{width:42px;height:29px;padding:2px;background:#111722;border:1px solid var(--line);border-radius:6px}.color-line input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}.small-note{font-size:10px;color:var(--muted);margin-top:7px}
-    .timeline-head{height:39px;display:flex;align-items:center;gap:7px;padding:0 10px;border-bottom:1px solid var(--line);flex:none}.timeline-head strong{font-size:11px;letter-spacing:.8px;text-transform:uppercase;margin-right:8px}.timeline-head button{padding:5px 8px;font-size:11px}.duration-control{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px;white-space:nowrap}.duration-control input{width:54px;background:#111722;border:1px solid var(--line);border-radius:5px;padding:4px;color:var(--text)}.timeline-body{display:grid;grid-template-columns:150px minmax(0,1fr);min-height:0;flex:1}.track-labels{border-right:1px solid var(--line);overflow:auto}.track-label{height:32px;padding:8px 10px;border-bottom:1px solid #2a3342;color:#c5d0e0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tracks{position:relative;overflow:auto;background:repeating-linear-gradient(90deg,transparent 0,transparent 49px,#283142 50px)}.ruler{height:25px;border-bottom:1px solid var(--line);display:flex;position:sticky;top:0;background:#1b2230;z-index:1}.ruler span{width:50px;flex:none;padding:5px 0 0 5px;color:var(--muted);font-size:10px;border-left:1px solid #30394b}.track{height:32px;border-bottom:1px solid #2a3342;position:relative;min-width:800px}.track-playhead{position:absolute;top:0;bottom:0;width:1px;background:#ff7b83;z-index:2;pointer-events:none}.key{z-index:3}.key.active{background:#fff;border-color:#fff;box-shadow:0 0 0 3px #f3c56a55}.playhead{position:absolute;top:0;bottom:0;width:1px;background:#ff7b83;z-index:3;pointer-events:none}.playhead:before{content:"";position:absolute;top:0;left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:7px solid #ff7b83}.key{position:absolute;top:11px;width:9px;height:9px;background:#f3c56a;transform:rotate(45deg);border:1px solid #ffe0a0;cursor:pointer}.timeline-empty{padding:20px;color:var(--muted);font-size:11px}
+    .timeline-head{height:39px;display:flex;align-items:center;gap:7px;padding:0 10px;border-bottom:1px solid var(--line);flex:none}.timeline-head strong{font-size:11px;letter-spacing:.8px;text-transform:uppercase;margin-right:8px}.timeline-head button{padding:5px 8px;font-size:11px}.timeline-head select{max-width:135px;background:#111722;border:1px solid var(--line);border-radius:5px;padding:5px;color:var(--text);font-size:11px}.timeline-head{overflow-x:auto;white-space:nowrap}.duration-control{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px;white-space:nowrap}.duration-control input{width:54px;background:#111722;border:1px solid var(--line);border-radius:5px;padding:4px;color:var(--text)}.timeline-body{display:grid;grid-template-columns:150px minmax(0,1fr);min-height:0;flex:1}.track-labels{border-right:1px solid var(--line);overflow:auto}.track-label{height:32px;padding:8px 10px;border-bottom:1px solid #2a3342;color:#c5d0e0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tracks{position:relative;overflow:auto;background:repeating-linear-gradient(90deg,transparent 0,transparent 49px,#283142 50px)}.ruler{height:25px;border-bottom:1px solid var(--line);display:flex;position:sticky;top:0;background:#1b2230;z-index:1}.ruler span{width:50px;flex:none;padding:5px 0 0 5px;color:var(--muted);font-size:10px;border-left:1px solid #30394b}.track{height:32px;border-bottom:1px solid #2a3342;position:relative;min-width:800px}.track-playhead{position:absolute;top:0;bottom:0;width:1px;background:#ff7b83;z-index:2;pointer-events:none}.key{z-index:3}.key.active{background:#fff;border-color:#fff;box-shadow:0 0 0 3px #f3c56a55}.playhead{position:absolute;top:0;bottom:0;width:1px;background:#ff7b83;z-index:3;pointer-events:none}.playhead:before{content:"";position:absolute;top:0;left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:7px solid #ff7b83}.key{position:absolute;top:11px;width:9px;height:9px;background:#f3c56a;transform:rotate(45deg);border:1px solid #ffe0a0;cursor:pointer}.timeline-empty{padding:20px;color:var(--muted);font-size:11px}
     .statusbar{position:absolute;bottom:0;left:0;right:0;height:23px;background:#151b26;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#8290a5;font-size:10px;z-index:4}.center{padding-bottom:23px}
     .toast{position:fixed;bottom:34px;left:50%;transform:translateX(-50%);padding:9px 14px;background:#27374e;border:1px solid #5375a5;border-radius:8px;z-index:20;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
     @media(max-width:900px){.workspace{grid-template-columns:190px minmax(260px,1fr);grid-template-rows:minmax(0,1fr) 170px}.right{display:none}.timeline{grid-column:2}.brand small{display:none}}
@@ -73,7 +73,7 @@
     <div class="properties" id="properties"><div class="empty">Selecione um objeto para editar suas propriedades.</div></div>
   </aside>
   <section class="panel timeline">
-    <div class="timeline-head"><strong>Timeline</strong><button id="addAnimationBtn">＋ Animação</button><button id="addKeyBtn">◆ Keyframe</button><button id="removeKeyBtn">Excluir key</button><button id="playBtn">▶ Reproduzir</button><button id="stopBtn">■ Parar</button><button id="removeAnimationBtn">Excluir animação</button><button id="exportAnimationBtn">⇩ .animation.js</button><label class="duration-control">Duração <input id="durationInput" type="number" min="0.1" max="600" step="0.5" value="10"> s</label><span id="timeLabel" style="margin-left:auto;color:var(--muted);font-size:11px">0.00 / 10.00 s</span></div>
+    <div class="timeline-head"><strong>Timeline</strong><button id="addAnimationBtn">＋ Animação</button><select id="animationSelect" aria-label="Selecionar animação"><option value="">Sem animações</option></select><button id="addKeyBtn">◆ Keyframe</button><button id="removeKeyBtn">Excluir key</button><button id="playBtn">▶ Reproduzir</button><button id="stopBtn">■ Parar</button><button id="removeAnimationBtn">Excluir animação</button><button id="exportAnimationBtn">⇩ .animation.js</button><label class="duration-control">Duração <input id="durationInput" type="number" min="0.1" max="600" step="0.5" value="10"> s</label><span id="timeLabel" style="margin-left:auto;color:var(--muted);font-size:11px">0.00 / 10.00 s</span></div>
     <div class="timeline-body">
       <div class="track-labels" id="trackLabels"><div class="track-label">Sem animações</div></div>
       <div class="tracks" id="tracks"><div class="timeline-empty">A timeline será usada para animar os objetos. O sistema de keyframes será ativado na próxima etapa.</div></div>
@@ -262,7 +262,7 @@
       scale:interpolateArray(left.value.scale,right.value.scale,alpha)
     };
   }
-  function applyAnimationAtTime(animation,time){
+  function applyAnimationAtTime(animation,time,refreshProperties=true){
     if(!animation)return;
     const safeTime=THREE.MathUtils.clamp(time,0,animation.duration);
     animation.tracks.forEach(track=>{
@@ -274,7 +274,7 @@
       object.scale.set(...state.scale);
       object.updateMatrix();
     });
-    if(selected)renderProperties();
+    if(selected&&refreshProperties)renderProperties();
   }
   function updateTimeDisplay(){
     const animation=getActiveAnimation();
@@ -288,7 +288,9 @@
     $('removeAnimationBtn').disabled=!animation;
     $('exportAnimationBtn').disabled=!animation||!animation.tracks.length;
     $('durationInput').disabled=!animation;
-    if(animation)$('durationInput').value=animation.duration;
+    if(animation&&document.activeElement!==$('durationInput'))$('durationInput').value=animation.duration;
+    $('animationSelect').disabled=!animations.length;
+    $('animationSelect').value=animation?animation.id:'';
   }
   function updateTimelinePlayhead(){
     const x=currentTime*PIXELS_PER_SECOND;
@@ -299,6 +301,11 @@
     const labels=$('trackLabels');
     const tracksRoot=$('tracks');
     const animation=getActiveAnimation();
+    const selector=$('animationSelect');
+    selector.innerHTML='';
+    if(!animations.length){const option=document.createElement('option');option.value='';option.textContent='Sem animações';selector.appendChild(option);}
+    else animations.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.name;selector.appendChild(option);});
+    selector.value=animation?animation.id:'';
     labels.innerHTML='';
     tracksRoot.innerHTML='';
     if(!animation){
@@ -412,11 +419,12 @@
       animation.tracks.push(track);
     }
     const value=captureTransform(selected);
-    const existing=track.keyframes.find(frame=>Math.abs(frame.time-currentTime)<0.001);
+    const frameTime=Number(currentTime.toFixed(3));
+    const existing=track.keyframes.find(frame=>Math.abs(frame.time-frameTime)<0.001);
     if(existing)existing.value=value;
-    else track.keyframes.push({time:Number(currentTime.toFixed(3)),value});
+    else track.keyframes.push({time:frameTime,value});
     track.keyframes.sort((a,b)=>a.time-b.time);
-    selectedKeyframe={animationId:animation.id,objectId:track.objectId,time:currentTime};
+    selectedKeyframe={animationId:animation.id,objectId:track.objectId,time:frameTime};
     renderTimeline();
     toast('Keyframe salvo em '+currentTime.toFixed(2)+' s');
   }
@@ -477,25 +485,25 @@
       tracks:animation.tracks
     },null,2);
     const source=
-      '// FGP 3D Models Creator - animação exportada\\n'+
-      '// Os objectIds correspondem ao userData.fgpId do arquivo .model.js.\\n\\n'+
-      'const animationData = '+data+';\\n\\n'+
-      'function mix(a,b,t){return a.map((value,index)=>value+(b[index]-value)*t);}\\n'+
-      'export function applyAnimation(model,time){\\n'+
-      '  const t=Math.max(0,Math.min(animationData.duration,Number(time)||0));\\n'+
-      '  const objects=new Map();\\n'+
-      '  model.traverse(object=>{const id=object.userData&&object.userData.fgpId;if(id)objects.set(id,object);});\\n'+
-      '  for(const track of animationData.tracks){\\n'+
-      '    const target=objects.get(track.objectId);if(!target||!track.keyframes.length)continue;\\n'+
-      '    const frames=[...track.keyframes].sort((a,b)=>a.time-b.time);\\n'+
-      '    let left=frames[0],right=frames[frames.length-1];\\n'+
-      '    if(t>frames[0].time&&t<frames[frames.length-1].time){for(let i=0;i<frames.length-1;i++){if(t>=frames[i].time&&t<=frames[i+1].time){left=frames[i];right=frames[i+1];break;}}}\\n'+
-      '    const span=right.time-left.time;const alpha=span>0?(t-left.time)/span:0;\\n'+
-      '    const state={position:mix(left.value.position,right.value.position,alpha),rotation:mix(left.value.rotation,right.value.rotation,alpha),scale:mix(left.value.scale,right.value.scale,alpha)};\\n'+
-      '    target.position.set(...state.position);target.rotation.set(...state.rotation);target.scale.set(...state.scale);\\n'+
-      '  }\\n'+
-      '}\\n\\n'+
-      'export default animationData;\\n';
+      '// FGP 3D Models Creator - animação exportada\n'+
+      '// Os objectIds correspondem ao userData.fgpId do arquivo .model.js.\n\n'+
+      'const animationData = '+data+';\n\n'+
+      'function mix(a,b,t){return a.map((value,index)=>value+(b[index]-value)*t);}\n'+
+      'export function applyAnimation(model,time){\n'+
+      '  const t=Math.max(0,Math.min(animationData.duration,Number(time)||0));\n'+
+      '  const objects=new Map();\n'+
+      '  model.traverse(object=>{const id=object.userData&&object.userData.fgpId;if(id)objects.set(id,object);});\n'+
+      '  for(const track of animationData.tracks){\n'+
+      '    const target=objects.get(track.objectId);if(!target||!track.keyframes.length)continue;\n'+
+      '    const frames=[...track.keyframes].sort((a,b)=>a.time-b.time);\n'+
+      '    let left=frames[0],right=frames[frames.length-1];\n'+
+      '    if(t<=frames[0].time){left=right=frames[0];}else if(t>=frames[frames.length-1].time){left=right=frames[frames.length-1];}else{for(let i=0;i<frames.length-1;i++){if(t>=frames[i].time&&t<=frames[i+1].time){left=frames[i];right=frames[i+1];break;}}}\n'+
+      '    const span=right.time-left.time;const alpha=span>0?(t-left.time)/span:0;\n'+
+      '    const state={position:mix(left.value.position,right.value.position,alpha),rotation:mix(left.value.rotation,right.value.rotation,alpha),scale:mix(left.value.scale,right.value.scale,alpha)};\n'+
+      '    target.position.set(...state.position);target.rotation.set(...state.rotation);target.scale.set(...state.scale);\n'+
+      '  }\n'+
+      '}\n\n'+
+      'export default animationData;\n';
     const blob=new Blob([source],{type:'text/javascript'});
     const url=URL.createObjectURL(blob);
     const anchor=document.createElement('a');
@@ -547,6 +555,13 @@
   $('gridBtn').addEventListener('click',()=>{showGrid=!showGrid;grid.visible=showGrid;$('gridBtn').classList.toggle('active',showGrid);});
   $('newSceneBtn').addEventListener('click',()=>{if(!objects.length||confirm('Criar um novo projeto? Os objetos atuais serão removidos.')){objects.splice(0).forEach(o=>{scene.remove(o);o.geometry.dispose();o.material.dispose();});objectCounter=0;animations.length=0;activeAnimationId=null;currentTime=0;isPlaying=false;selectedKeyframe=null;selectObject(null);renderTimeline();toast('Nova cena criada');}});
   $('addAnimationBtn').addEventListener('click',addAnimation);
+  $('animationSelect').addEventListener('change',()=>{
+    isPlaying=false;
+    activeAnimationId=$('animationSelect').value||null;
+    currentTime=0;selectedKeyframe=null;
+    renderTimeline();
+    applyAnimationAtTime(getActiveAnimation(),0);
+  });
   $('addKeyBtn').addEventListener('click',addKeyframe);
   $('removeKeyBtn').addEventListener('click',removeKeyframe);
   $('removeAnimationBtn').addEventListener('click',removeAnimation);
@@ -599,7 +614,7 @@
       else{
         currentTime+=delta;
         if(currentTime>=animation.duration){currentTime=animation.duration;isPlaying=false;}
-        applyAnimationAtTime(animation,currentTime);
+        applyAnimationAtTime(animation,currentTime,false);
         updateTimelinePlayhead();
       }
     }
