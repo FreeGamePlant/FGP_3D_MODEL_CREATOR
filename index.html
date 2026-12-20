@@ -956,6 +956,7 @@
   }
   function duplicateSelected(){
     if(!selected)return toast('Selecione um objeto primeiro');
+    clearMeshEditHelpers();editMode='object';
     const copy=selected.clone(true);
     copy.name=selected.name+' cópia';
     copy.position.x+=.6;
@@ -979,6 +980,9 @@
   }
   function exportModel(){
     if(!objects.length)return toast('Adicione pelo menos um objeto antes de exportar');
+    clearMeshEditHelpers();editMode='object';
+    if(selected)transform.attach(selected);
+    renderProperties();
     const exportScene=new THREE.Scene();exportScene.name='FGP Model';
     scene.children.filter(isManagedNode).forEach(node=>exportScene.add(node.clone(true)));
     const json=JSON.stringify(exportScene.toJSON(),null,2);
@@ -1058,7 +1062,7 @@
     const hits=raycaster.intersectObjects(objects,false);
     if(!hits.length)return;
     if(editMode==='face'){
-      if(hits[0].object!==selected)selectObject(hits[0].object);
+      if(hits[0].object!==selected){selectObject(hits[0].object);editMode='face';}
       transform.detach();
       highlightSelectedFace(hits[0].object,hits[0].faceIndex);
       renderProperties();
@@ -1074,7 +1078,7 @@
   window.addEventListener('keydown',event=>{
     if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
     const modes={w:'translate',e:'rotate',r:'scale'};
-    if(modes[event.key.toLowerCase()]){transform.setMode(modes[event.key.toLowerCase()]);document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===modes[event.key.toLowerCase()]));}
+    if(editMode!=='vertex'&&modes[event.key.toLowerCase()]){transform.setMode(modes[event.key.toLowerCase()]);document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===modes[event.key.toLowerCase()]));}
     if(event.key==='Delete'||event.key==='Backspace')removeSelected();
   });
   $('tracks').addEventListener('scroll',()=>{});
