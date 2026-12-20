@@ -414,7 +414,11 @@
       if(node.isMesh){
         node.userData={...node.userData,fgpId:'obj-'+(++objectCounter),fgpImported:true};
         node.castShadow=true;node.receiveShadow=true;objects.push(node);
-      }else if(node.isSkinnedMesh){node.castShadow=true;node.receiveShadow=true;}
+      }else if(node.isGroup){
+        node.userData={...node.userData,fgpGroup:true,fgpId:'group-'+(++groupCounter),fgpImported:true};
+        groups.push(node);
+      }
+      if(node.isSkinnedMesh){node.castShadow=true;node.receiveShadow=true;}
     });
     selectObject(container);renderTree();commitHistory(before);
     toast('Modelo importado: '+container.name);
