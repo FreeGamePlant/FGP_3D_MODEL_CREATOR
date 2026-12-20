@@ -32,7 +32,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="logo">F</div><div>FGP 3D MODELS CREATOR<small>EDITING WORKFLOW · v0.5.0</small></div></div>
+  <div class="brand"><div class="logo">F</div><div>FGP 3D MODELS CREATOR<small>MATERIALS & TEXTURES · v0.6.0</small></div></div>
   <div class="top-actions">
     <button id="undoBtn" title="Desfazer (Ctrl+Z)" disabled>↶</button><button id="redoBtn" title="Refazer (Ctrl+Y)" disabled>↷</button>
     <button id="newSceneBtn">Novo projeto</button><button id="duplicateBtn">Duplicar</button><button id="deleteBtn">Excluir</button><button class="primary" id="exportBtn">⇩ Exportar modelo</button>
@@ -179,7 +179,8 @@
     copy.traverse(node=>{
       if(node.isMesh){
         node.geometry=node.geometry?.clone();
-        node.material=Array.isArray(node.material)?node.material.map(m=>m.clone()):node.material?.clone();
+        const cloneMaterial=material=>{if(!material)return material;const cloned=material.clone();['map','alphaMap','normalMap','roughnessMap','metalnessMap','emissiveMap'].forEach(key=>{if(material[key])cloned[key]=material[key].clone();});return cloned;};
+        node.material=Array.isArray(node.material)?node.material.map(cloneMaterial):cloneMaterial(node.material);
       }
     });
     const helpers=[];
@@ -781,19 +782,75 @@
     if(!obj.isMesh||!obj.material)return;
     const matGroup=document.createElement('div');matGroup.className='prop-group';
     const mt=document.createElement('div');mt.className='prop-title';mt.textContent='Material';matGroup.appendChild(mt);
+    const material=Array.isArray(obj.material)?obj.material[0]:obj.material;
+    if(!material)return;
+    const beforeMaterialEdit=()=>captureHistoryState();
     const colorLine=document.createElement('div');colorLine.className='color-line';
-    const color=document.createElement('input');color.type='color';color.value='#'+obj.material.color.getHexString();
-    color.addEventListener('input',()=>obj.material.color.set(color.value));
+    const color=document.createElement('input');color.type='color';color.value='#'+(material.color?.getHexString?.()||'ffffff');
+    let colorBefore=null;color.addEventListener('pointerdown',()=>colorBefore=beforeMaterialEdit());
+    color.addEventListener('input',()=>{material.color?.set(color.value);material.needsUpdate=true;});
+    color.addEventListener('change',()=>{if(colorBefore){commitHistory(colorBefore);colorBefore=null;}});
     const colorText=document.createElement('span');colorText.textContent='Cor base';colorText.style.color='var(--muted)';
     colorLine.append(color,colorText);matGroup.appendChild(field('Cor',colorLine));
-    const rough=document.createElement('input');rough.type='range';rough.min=0;rough.max=1;rough.step='.01';rough.value=obj.material.roughness;
-    rough.addEventListener('input',()=>obj.material.roughness=Number(rough.value));
+    const rough=document.createElement('input');rough.type='range';rough.min=0;rough.max=1;rough.step='.01';rough.value=material.roughness??.5;
+    let roughBefore=null;rough.addEventListener('pointerdown',()=>roughBefore=beforeMaterialEdit());
+    rough.addEventListener('input',()=>{material.roughness=Number(rough.value);material.needsUpdate=true;});
+    rough.addEventListener('change',()=>{if(roughBefore){commitHistory(roughBefore);roughBefore=null;}});
     matGroup.appendChild(field('Rugosidade',rough));
-    if(obj.isMesh&&obj.material){
-      const metal=document.createElement('input');metal.type='range';metal.min=0;metal.max=1;metal.step='.01';metal.value=obj.material.metalness;
-      metal.addEventListener('input',()=>obj.material.metalness=Number(metal.value));
-      matGroup.appendChild(field('Metalização',metal));
-      root.appendChild(matGroup);
+    const metal=document.createElement('input');metal.type='range';metal.min=0;metal.max=1;metal.step='.01';metal.value=material.metalness??0;
+    let metalBefore=null;metal.addEventListener('pointerdown',()=>metalBefore=beforeMaterialEdit());
+    metal.addEventListener('input',()=>{material.metalness=Number(metal.value);material.needsUpdate=true;});
+    metal.addEventListener('change',()=>{if(metalBefore){commitHistory(metalBefore);metalBefore=null;}});
+    matGroup.appendChild(field('Metalização',metal));
+    const opacity=document.createElement('input');opacity.type='range';opacity.min=0;opacity.max=1;opacity.step='.01';opacity.value=material.opacity??1;
+    let opacityBefore=null;opacity.addEventListener('pointerdown',()=>opacityBefore=beforeMaterialEdit());
+    opacity.addEventListener('input',()=>{material.opacity=Number(opacity.value);material.transparent=material.opacity<1;material.needsUpdate=true;});
+    opacity.addEventListener('change',()=>{if(opacityBefore){commitHistory(opacityBefore);opacityBefore=null;}});
+    matGroup.appendChild(field('Opacidade',opacity));
+    const emissive=document.createElement('input');emissive.type='color';emissive.value='#'+(material.emissive?.getHexString?.()||'000000');
+    let emissiveBefore=null;emissive.addEventListener('pointerdown',()=>emissiveBefore=beforeMaterialEdit());
+    emissive.addEventListener('input',()=>{material.emissive?.set(emissive.value);material.needsUpdate=true;});
+    emissive.addEventListener('change',()=>{if(emissiveBefore){commitHistory(emissiveBefore);emissiveBefore=null;}});
+    matGroup.appendChild(field('Emissão',emissive));
+    const transparent=document.createElement('input');transparent.type='checkbox';transparent.checked=!!material.transparent;
+    let transparentBefore=null;transparent.addEventListener('change',()=>{transparentBefore=beforeMaterialEdit();material.transparent=transparent.checked;material.needsUpdate=true;commitHistory(transparentBefore);});
+    matGroup.appendChild(field('Transparente',transparent));
+    const textureTitle=document.createElement('div');textureTitle.className='prop-title';textureTitle.style.marginTop='14px';textureTitle.textContent='Textura de cor';matGroup.appendChild(textureTitle);
+    const textureInput=document.createElement('input');textureInput.type='file';textureInput.accept='image/png,image/jpeg,image/webp';
+    const textureNote=document.createElement('div');textureNote.className='small-note';textureNote.textContent=material.map?'Textura aplicada: '+(material.map.name||'imagem carregada'):'Nenhuma textura aplicada.';
+    const texturePreview=document.createElement('img');texturePreview.className='texture-preview';texturePreview.alt='Prévia da textura';texturePreview.hidden=true;
+    if(material.map?.image?.src){texturePreview.src=material.map.image.src;texturePreview.hidden=false;}
+    textureInput.addEventListener('change',()=>{
+      const file=textureInput.files?.[0];if(!file)return;
+      if(!file.type.startsWith('image/'))return toast('Selecione um arquivo de imagem válido');
+      if(file.size>12*1024*1024)return toast('A imagem deve ter no máximo 12 MB');
+      const reader=new FileReader();
+      reader.onload=()=>{
+        const before=captureHistoryState();
+        const image=new Image();
+        image.onload=()=>{
+          const texture=new THREE.Texture(image);texture.colorSpace=THREE.SRGBColorSpace;texture.name=file.name;texture.needsUpdate=true;
+          material.map?.dispose();material.map=texture;material.needsUpdate=true;
+          texturePreview.src=String(reader.result);texturePreview.hidden=false;textureNote.textContent='Textura aplicada: '+file.name;
+          commitHistory(before);toast('Textura aplicada');
+        };
+        image.onerror=()=>toast('Não foi possível carregar essa imagem');
+        image.src=String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+    matGroup.appendChild(field('Imagem',textureInput));
+    matGroup.appendChild(texturePreview);matGroup.appendChild(textureNote);
+    const textureActions=document.createElement('div');textureActions.className='texture-actions';
+    const removeTexture=document.createElement('button');removeTexture.textContent='Remover textura';removeTexture.disabled=!material.map;
+    removeTexture.addEventListener('click',()=>{const before=captureHistoryState();material.map?.dispose();material.map=null;material.needsUpdate=true;texturePreview.hidden=true;textureNote.textContent='Nenhuma textura aplicada.';removeTexture.disabled=true;commitHistory(before);});
+    textureActions.appendChild(removeTexture);matGroup.appendChild(textureActions);
+    const side=document.createElement('select');
+    [['front','Frente'],['back','Trás'],['double','Ambos os lados']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;side.appendChild(option);});
+    side.value=material.side===THREE.DoubleSide?'double':material.side===THREE.BackSide?'back':'front';
+    side.addEventListener('change',()=>{const before=captureHistoryState();material.side=side.value==='double'?THREE.DoubleSide:side.value==='back'?THREE.BackSide:THREE.FrontSide;material.needsUpdate=true;commitHistory(before);});
+    matGroup.appendChild(field('Lados visíveis',side));
+    root.appendChild(matGroup);;
     }
   }
 
