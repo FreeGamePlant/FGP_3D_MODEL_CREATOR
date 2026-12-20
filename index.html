@@ -6,13 +6,19 @@
   <meta name="theme-color" content="#10131b">
   <title>FGP 3D Models Creator</title>
   <style>
-    :root{color-scheme:dark;--bg:#10131b;--panel:#181d28;--panel2:#202736;--line:#30394b;--text:#eef2fa;--muted:#98a4b8;--accent:#72a7ff;--accent2:#9b83ff;--danger:#ff737d;--top:58px}
+    :root{color-scheme:dark;--bg:#10131b;--panel:#181d28;--panel2:#202736;--line:#30394b;--text:#eef2fa;--muted:#98a4b8;--accent:#72a7ff;--accent2:#9b83ff;--danger:#ff737d;--top:58px;--properties-width:265px}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
     button,input,select{font:inherit;color:inherit}button{border:1px solid var(--line);background:var(--panel2);border-radius:7px;padding:7px 10px;cursor:pointer;transition:.15s}button:hover{border-color:#668ed0;background:#29364b}button:disabled{opacity:.4;cursor:not-allowed}
     .topbar{height:var(--top);display:flex;align-items:center;gap:14px;padding:0 15px;background:#151a24;border-bottom:1px solid var(--line);position:relative;z-index:5}
     .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.2px;white-space:nowrap}.logo{width:29px;height:29px;border-radius:8px;background:linear-gradient(135deg,#70a8ff,#9579ff);display:grid;place-items:center;color:#111827;font-weight:900;font-size:15px}
-    .brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:1.2px}.top-actions{display:flex;gap:7px;margin-left:auto}.top-actions button{font-size:12px}.primary{background:#3976d8;border-color:#5590ef}.primary:hover{background:#4a86e8}.workspace{height:calc(100dvh - var(--top));display:grid;grid-template-columns:245px minmax(300px,1fr) 265px;grid-template-rows:minmax(0,1fr) 190px;gap:1px;background:var(--line)}
-    .panel{background:var(--panel);min-width:0;min-height:0;overflow:hidden}.left{grid-row:1/3;display:flex;flex-direction:column}.right{grid-row:1/3;display:flex;flex-direction:column}.center{position:relative;overflow:hidden;background:#111722}.timeline{grid-column:2;display:flex;flex-direction:column}
+    .brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:1.2px}.top-actions{display:flex;gap:7px;margin-left:auto}.top-actions button{font-size:12px}.primary{background:#3976d8;border-color:#5590ef}.primary:hover{background:#4a86e8}.workspace{height:calc(100dvh - var(--top));display:grid;grid-template-columns:245px minmax(300px,1fr) 8px minmax(220px,var(--properties-width));grid-template-rows:minmax(0,1fr) 190px;gap:1px;background:var(--line)}
+    .panel{background:var(--panel);min-width:0;min-height:0;overflow:hidden}.left{grid-column:1;grid-row:1/3;display:flex;flex-direction:column}.right{grid-column:4;grid-row:1/3;display:flex;flex-direction:column}.center{grid-column:2;grid-row:1;position:relative;overflow:hidden;background:#111722}.timeline{grid-column:2;grid-row:2;display:flex;flex-direction:column}
+    .workspace-splitter{grid-column:3;grid-row:1;position:relative;z-index:4;background:#151b26;cursor:col-resize;touch-action:none;user-select:none;outline:none}
+    .workspace-splitter::before{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:#39465b;transition:background .15s,transform .15s}
+    .workspace-splitter::after{content:"";position:absolute;left:1px;top:50%;width:6px;height:34px;transform:translateY(-50%);border-radius:6px;background:#465570;box-shadow:0 0 0 1px #151b26}
+    .workspace-splitter:hover::before,.workspace-splitter:focus-visible::before,.workspace-splitter.dragging::before{background:var(--accent);transform:scaleX(1.5)}
+    .workspace-splitter:hover::after,.workspace-splitter:focus-visible::after,.workspace-splitter.dragging::after{background:#72a7ff}
+    body.resizing-panels,body.resizing-panels *{cursor:col-resize!important;user-select:none!important}
     .panel-head{height:39px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line);font-size:11px;font-weight:750;letter-spacing:.8px;text-transform:uppercase;color:#c9d4e5;flex:none}
     .section{padding:12px;border-bottom:1px solid var(--line)}.section-title{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:9px}
     .primitive-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.primitive-grid button{display:flex;align-items:center;gap:8px;text-align:left;padding:9px;font-size:12px}.primitive-icon{width:25px;height:25px;border-radius:6px;background:#303d53;display:grid;place-items:center;color:#a9caff;font-size:15px}
@@ -23,7 +29,7 @@
     .timeline-head{height:39px;display:flex;align-items:center;gap:7px;padding:0 10px;border-bottom:1px solid var(--line);flex:none}.timeline-head strong{font-size:11px;letter-spacing:.8px;text-transform:uppercase;margin-right:8px}.timeline-head button{padding:5px 8px;font-size:11px}.timeline-head select{max-width:135px;background:#111722;border:1px solid var(--line);border-radius:5px;padding:5px;color:var(--text);font-size:11px}.timeline-head{overflow-x:auto;white-space:nowrap}.duration-control{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px;white-space:nowrap}.duration-control input{width:54px;background:#111722;border:1px solid var(--line);border-radius:5px;padding:4px;color:var(--text)}.timeline-body{display:grid;grid-template-columns:150px minmax(0,1fr);min-height:0;flex:1}.track-labels{border-right:1px solid var(--line);overflow:auto}.track-label{height:32px;padding:8px 10px;border-bottom:1px solid #2a3342;color:#c5d0e0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tracks{position:relative;overflow:auto;background:repeating-linear-gradient(90deg,transparent 0,transparent 49px,#283142 50px)}.ruler{height:25px;border-bottom:1px solid var(--line);display:flex;position:sticky;top:0;background:#1b2230;z-index:1}.ruler span{width:50px;flex:none;padding:5px 0 0 5px;color:var(--muted);font-size:10px;border-left:1px solid #30394b}.track{height:32px;border-bottom:1px solid #2a3342;position:relative;min-width:800px}.track-playhead{position:absolute;top:0;bottom:0;width:1px;background:#ff7b83;z-index:2;pointer-events:none}.key{z-index:3}.key.active{background:#fff;border-color:#fff;box-shadow:0 0 0 3px #f3c56a55}.playhead{position:absolute;top:0;bottom:0;width:1px;background:#ff7b83;z-index:3;pointer-events:none}.playhead:before{content:"";position:absolute;top:0;left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:7px solid #ff7b83}.key{position:absolute;top:11px;width:9px;height:9px;background:#f3c56a;transform:rotate(45deg);border:1px solid #ffe0a0;cursor:pointer}.timeline-empty{padding:20px;color:var(--muted);font-size:11px}
     .statusbar{position:absolute;bottom:0;left:0;right:0;height:23px;background:#151b26;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#8290a5;font-size:10px;z-index:4}.center{padding-bottom:23px}
     .toast{position:fixed;bottom:34px;left:50%;transform:translateX(-50%);padding:9px 14px;background:#27374e;border:1px solid #5375a5;border-radius:8px;z-index:20;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
-    @media(max-width:900px){.workspace{grid-template-columns:190px minmax(260px,1fr);grid-template-rows:minmax(0,1fr) 170px}.right{display:none}.timeline{grid-column:2}.brand small{display:none}}
+    @media(max-width:900px){.workspace{grid-template-columns:190px minmax(260px,1fr);grid-template-rows:minmax(0,1fr) 170px}.right,.workspace-splitter{display:none}.left{grid-column:1}.center{grid-column:2}.timeline{grid-column:2}.brand small{display:none}}
     @media(max-width:620px){body{overflow:auto}.topbar{padding:0 9px}.top-actions button{padding:6px;font-size:10px}.workspace{height:calc(100dvh - var(--top));grid-template-columns:145px minmax(220px,1fr);grid-template-rows:minmax(0,1fr) 155px}.primitive-grid{grid-template-columns:1fr}.primitive-grid button{padding:6px}.timeline-body{grid-template-columns:95px minmax(0,1fr)}.track-label{padding-left:6px}.view-label{display:none}}
   </style>
   <script type="importmap">
@@ -32,13 +38,13 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="logo">F</div><div>FGP 3D MODELS CREATOR<small>EDITING WORKFLOW · v0.5.0</small></div></div>
+  <div class="brand"><div class="logo">F</div><div>FGP 3D MODELS CREATOR<small>WORKSPACE RESIZE · v0.6.1</small></div></div>
   <div class="top-actions">
     <button id="undoBtn" title="Desfazer (Ctrl+Z)" disabled>↶</button><button id="redoBtn" title="Refazer (Ctrl+Y)" disabled>↷</button>
     <button id="newSceneBtn">Novo projeto</button><button id="duplicateBtn">Duplicar</button><button id="deleteBtn">Excluir</button><button class="primary" id="exportBtn">⇩ Exportar modelo</button>
   </div>
 </header>
-<main class="workspace">
+<main class="workspace" id="workspace">
   <aside class="panel left">
     <div class="panel-head"><span>Adicionar objetos</span><span>＋</span></div>
     <div class="section">
@@ -70,6 +76,7 @@
     <div class="hint">Orbitar: arraste · Zoom: scroll · W/E/R: transformar · Ctrl+Z/Y: desfazer/refazer · Ctrl+C/V: copiar/colar · Ctrl+D: duplicar</div>
     <div class="statusbar"><span id="statusText">Pronto · Nenhum objeto selecionado</span><span>FGP TECHNOLOGIES</span></div>
   </section>
+  <div class="workspace-splitter" id="workspaceSplitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Redimensionar painel de propriedades" aria-controls="properties" aria-valuemin="220" aria-valuemax="620" aria-valuenow="265" title="Arraste para redimensionar · Setas para ajustar"></div>
   <aside class="panel right">
     <div class="panel-head"><span>Propriedades</span><span>◈</span></div>
     <div class="properties" id="properties"><div class="empty">Selecione um objeto para editar suas propriedades.</div></div>
@@ -89,6 +96,69 @@
   import {TransformControls} from 'three/addons/controls/TransformControls.js';
 
   const $ = id => document.getElementById(id);
+  const workspace = $('workspace');
+  const workspaceSplitter = $('workspaceSplitter');
+  const PROPERTIES_MIN_WIDTH = 220;
+  const PROPERTIES_MAX_WIDTH = 620;
+  const VIEWPORT_MIN_WIDTH = 300;
+  let propertiesPanelWidth = 265;
+  try {
+    const savedWidth = Number(localStorage.getItem('fgp3d.propertiesPanelWidth'));
+    if (Number.isFinite(savedWidth) && savedWidth >= PROPERTIES_MIN_WIDTH) propertiesPanelWidth = savedWidth;
+  } catch {}
+
+  function maxPropertiesPanelWidth() {
+    return Math.max(PROPERTIES_MIN_WIDTH, Math.min(
+      PROPERTIES_MAX_WIDTH,
+      workspace.clientWidth - 245 - VIEWPORT_MIN_WIDTH - 8 - 3
+    ));
+  }
+  function setPropertiesPanelWidth(width, persist = false) {
+    const maxWidth = maxPropertiesPanelWidth();
+    propertiesPanelWidth = THREE.MathUtils.clamp(Number(width) || 265, PROPERTIES_MIN_WIDTH, maxWidth);
+    workspace.style.setProperty('--properties-width', propertiesPanelWidth + 'px');
+    workspaceSplitter.setAttribute('aria-valuenow', String(Math.round(propertiesPanelWidth)));
+    workspaceSplitter.setAttribute('aria-valuemax', String(Math.round(maxWidth)));
+    if (persist) {
+      try { localStorage.setItem('fgp3d.propertiesPanelWidth', String(Math.round(propertiesPanelWidth))); } catch {}
+    }
+  }
+  let splitterPointerId = null;
+  workspaceSplitter.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    splitterPointerId = event.pointerId;
+    workspaceSplitter.setPointerCapture(event.pointerId);
+    workspaceSplitter.classList.add('dragging');
+    document.body.classList.add('resizing-panels');
+    event.preventDefault();
+  });
+  workspaceSplitter.addEventListener('pointermove', event => {
+    if (splitterPointerId !== event.pointerId) return;
+    const bounds = workspace.getBoundingClientRect();
+    const requestedWidth = bounds.right - event.clientX - workspaceSplitter.offsetWidth / 2 - 1;
+    setPropertiesPanelWidth(requestedWidth);
+  });
+  function finishSplitterDrag(event) {
+    if (splitterPointerId !== event.pointerId) return;
+    splitterPointerId = null;
+    workspaceSplitter.classList.remove('dragging');
+    document.body.classList.remove('resizing-panels');
+    setPropertiesPanelWidth(propertiesPanelWidth, true);
+  }
+  workspaceSplitter.addEventListener('pointerup', finishSplitterDrag);
+  workspaceSplitter.addEventListener('pointercancel', finishSplitterDrag);
+  workspaceSplitter.addEventListener('keydown', event => {
+    let nextWidth = propertiesPanelWidth;
+    if (event.key === 'ArrowLeft') nextWidth -= 16;
+    else if (event.key === 'ArrowRight') nextWidth += 16;
+    else if (event.key === 'Home') nextWidth = PROPERTIES_MIN_WIDTH;
+    else if (event.key === 'End') nextWidth = maxPropertiesPanelWidth();
+    else return;
+    event.preventDefault();
+    setPropertiesPanelWidth(nextWidth, true);
+  });
+  window.addEventListener('resize', () => setPropertiesPanelWidth(propertiesPanelWidth));
+  setPropertiesPanelWidth(propertiesPanelWidth);
   const viewport = $('viewport');
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x111722);
@@ -179,7 +249,8 @@
     copy.traverse(node=>{
       if(node.isMesh){
         node.geometry=node.geometry?.clone();
-        node.material=Array.isArray(node.material)?node.material.map(m=>m.clone()):node.material?.clone();
+        const cloneMaterial=material=>{if(!material)return material;const cloned=material.clone();['map','alphaMap','normalMap','roughnessMap','metalnessMap','emissiveMap'].forEach(key=>{if(material[key])cloned[key]=material[key].clone();});return cloned;};
+        node.material=Array.isArray(node.material)?node.material.map(cloneMaterial):cloneMaterial(node.material);
       }
     });
     const helpers=[];
@@ -781,20 +852,75 @@
     if(!obj.isMesh||!obj.material)return;
     const matGroup=document.createElement('div');matGroup.className='prop-group';
     const mt=document.createElement('div');mt.className='prop-title';mt.textContent='Material';matGroup.appendChild(mt);
+    const material=Array.isArray(obj.material)?obj.material[0]:obj.material;
+    if(!material)return;
+    const beforeMaterialEdit=()=>captureHistoryState();
     const colorLine=document.createElement('div');colorLine.className='color-line';
-    const color=document.createElement('input');color.type='color';color.value='#'+obj.material.color.getHexString();
-    color.addEventListener('input',()=>obj.material.color.set(color.value));
+    const color=document.createElement('input');color.type='color';color.value='#'+(material.color?.getHexString?.()||'ffffff');
+    let colorBefore=null;color.addEventListener('pointerdown',()=>colorBefore=beforeMaterialEdit());
+    color.addEventListener('input',()=>{material.color?.set(color.value);material.needsUpdate=true;});
+    color.addEventListener('change',()=>{if(colorBefore){commitHistory(colorBefore);colorBefore=null;}});
     const colorText=document.createElement('span');colorText.textContent='Cor base';colorText.style.color='var(--muted)';
     colorLine.append(color,colorText);matGroup.appendChild(field('Cor',colorLine));
-    const rough=document.createElement('input');rough.type='range';rough.min=0;rough.max=1;rough.step='.01';rough.value=obj.material.roughness;
-    rough.addEventListener('input',()=>obj.material.roughness=Number(rough.value));
+    const rough=document.createElement('input');rough.type='range';rough.min=0;rough.max=1;rough.step='.01';rough.value=material.roughness??.5;
+    let roughBefore=null;rough.addEventListener('pointerdown',()=>roughBefore=beforeMaterialEdit());
+    rough.addEventListener('input',()=>{material.roughness=Number(rough.value);material.needsUpdate=true;});
+    rough.addEventListener('change',()=>{if(roughBefore){commitHistory(roughBefore);roughBefore=null;}});
     matGroup.appendChild(field('Rugosidade',rough));
-    if(obj.isMesh&&obj.material){
-      const metal=document.createElement('input');metal.type='range';metal.min=0;metal.max=1;metal.step='.01';metal.value=obj.material.metalness;
-      metal.addEventListener('input',()=>obj.material.metalness=Number(metal.value));
-      matGroup.appendChild(field('Metalização',metal));
-      root.appendChild(matGroup);
-    }
+    const metal=document.createElement('input');metal.type='range';metal.min=0;metal.max=1;metal.step='.01';metal.value=material.metalness??0;
+    let metalBefore=null;metal.addEventListener('pointerdown',()=>metalBefore=beforeMaterialEdit());
+    metal.addEventListener('input',()=>{material.metalness=Number(metal.value);material.needsUpdate=true;});
+    metal.addEventListener('change',()=>{if(metalBefore){commitHistory(metalBefore);metalBefore=null;}});
+    matGroup.appendChild(field('Metalização',metal));
+    const opacity=document.createElement('input');opacity.type='range';opacity.min=0;opacity.max=1;opacity.step='.01';opacity.value=material.opacity??1;
+    let opacityBefore=null;opacity.addEventListener('pointerdown',()=>opacityBefore=beforeMaterialEdit());
+    opacity.addEventListener('input',()=>{material.opacity=Number(opacity.value);material.transparent=material.opacity<1;material.needsUpdate=true;});
+    opacity.addEventListener('change',()=>{if(opacityBefore){commitHistory(opacityBefore);opacityBefore=null;}});
+    matGroup.appendChild(field('Opacidade',opacity));
+    const emissive=document.createElement('input');emissive.type='color';emissive.value='#'+(material.emissive?.getHexString?.()||'000000');
+    let emissiveBefore=null;emissive.addEventListener('pointerdown',()=>emissiveBefore=beforeMaterialEdit());
+    emissive.addEventListener('input',()=>{material.emissive?.set(emissive.value);material.needsUpdate=true;});
+    emissive.addEventListener('change',()=>{if(emissiveBefore){commitHistory(emissiveBefore);emissiveBefore=null;}});
+    matGroup.appendChild(field('Emissão',emissive));
+    const transparent=document.createElement('input');transparent.type='checkbox';transparent.checked=!!material.transparent;
+    let transparentBefore=null;transparent.addEventListener('change',()=>{transparentBefore=beforeMaterialEdit();material.transparent=transparent.checked;material.needsUpdate=true;commitHistory(transparentBefore);});
+    matGroup.appendChild(field('Transparente',transparent));
+    const textureTitle=document.createElement('div');textureTitle.className='prop-title';textureTitle.style.marginTop='14px';textureTitle.textContent='Textura de cor';matGroup.appendChild(textureTitle);
+    const textureInput=document.createElement('input');textureInput.type='file';textureInput.accept='image/png,image/jpeg,image/webp';
+    const textureNote=document.createElement('div');textureNote.className='small-note';textureNote.textContent=material.map?'Textura aplicada: '+(material.map.name||'imagem carregada'):'Nenhuma textura aplicada.';
+    const texturePreview=document.createElement('img');texturePreview.className='texture-preview';texturePreview.alt='Prévia da textura';texturePreview.hidden=true;
+    if(material.map?.image?.src){texturePreview.src=material.map.image.src;texturePreview.hidden=false;}
+    textureInput.addEventListener('change',()=>{
+      const file=textureInput.files?.[0];if(!file)return;
+      if(!file.type.startsWith('image/'))return toast('Selecione um arquivo de imagem válido');
+      if(file.size>12*1024*1024)return toast('A imagem deve ter no máximo 12 MB');
+      const reader=new FileReader();
+      reader.onload=()=>{
+        const before=captureHistoryState();
+        const image=new Image();
+        image.onload=()=>{
+          const texture=new THREE.Texture(image);texture.colorSpace=THREE.SRGBColorSpace;texture.name=file.name;texture.needsUpdate=true;
+          material.map?.dispose();material.map=texture;material.needsUpdate=true;
+          texturePreview.src=String(reader.result);texturePreview.hidden=false;textureNote.textContent='Textura aplicada: '+file.name;
+          commitHistory(before);toast('Textura aplicada');
+        };
+        image.onerror=()=>toast('Não foi possível carregar essa imagem');
+        image.src=String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+    matGroup.appendChild(field('Imagem',textureInput));
+    matGroup.appendChild(texturePreview);matGroup.appendChild(textureNote);
+    const textureActions=document.createElement('div');textureActions.className='texture-actions';
+    const removeTexture=document.createElement('button');removeTexture.textContent='Remover textura';removeTexture.disabled=!material.map;
+    removeTexture.addEventListener('click',()=>{const before=captureHistoryState();material.map?.dispose();material.map=null;material.needsUpdate=true;texturePreview.hidden=true;textureNote.textContent='Nenhuma textura aplicada.';removeTexture.disabled=true;commitHistory(before);});
+    textureActions.appendChild(removeTexture);matGroup.appendChild(textureActions);
+    const side=document.createElement('select');
+    [['front','Frente'],['back','Trás'],['double','Ambos os lados']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;side.appendChild(option);});
+    side.value=material.side===THREE.DoubleSide?'double':material.side===THREE.BackSide?'back':'front';
+    side.addEventListener('change',()=>{const before=captureHistoryState();material.side=side.value==='double'?THREE.DoubleSide:side.value==='back'?THREE.BackSide:THREE.FrontSide;material.needsUpdate=true;commitHistory(before);});
+    matGroup.appendChild(field('Lados visíveis',side));
+    root.appendChild(matGroup);
   }
 
 
