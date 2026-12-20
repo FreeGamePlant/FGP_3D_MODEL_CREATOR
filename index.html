@@ -278,7 +278,7 @@
     });
     const helpers=[];
     copy.traverse(node=>node.children.forEach(child=>{
-      if(child.name==='FGP Vertex Handles'||child.name==='FGP Selected Face')helpers.push(child);
+      if(child.name==='FGP Vertex Handles'||child.name==='FGP Selected Face'||child.name==='FGP Selected Faces')helpers.push(child);
     }));
     helpers.forEach(node=>node.parent?.remove(node));
     return copy;
@@ -695,15 +695,8 @@
     if(geometry.index)return [geometry.index.getX(start),geometry.index.getX(start+1),geometry.index.getX(start+2)];
     return [start,start+1,start+2];
   }
-  function highlightSelectedFace(mesh,faceIndex,additive=false){
-    if(selectedFace&&selectedFace.mesh!==mesh){
-      clearFaceHighlight();
-    }else{
-      clearFaceHighlightVisual();
-    }
-    if(!additive)selectedFaceIndices.clear();
-    if(additive&&selectedFaceIndices.has(faceIndex))selectedFaceIndices.delete(faceIndex);
-    else selectedFaceIndices.add(faceIndex);
+  function renderFaceSelection(mesh){
+    clearFaceHighlightVisual();
     if(!selectedFaceIndices.size){selectedFace=null;return;}
     const latest=[...selectedFaceIndices].pop();
     selectedFace={mesh,faceIndex:latest};
@@ -723,6 +716,14 @@
     });
     mesh.add(group);
     faceHighlight=group;
+  }
+  function highlightSelectedFace(mesh,faceIndex,additive=false){
+    if(selectedFace&&selectedFace.mesh!==mesh)clearFaceHighlight();
+    else clearFaceHighlightVisual();
+    if(!additive)selectedFaceIndices.clear();
+    if(additive&&selectedFaceIndices.has(faceIndex))selectedFaceIndices.delete(faceIndex);
+    else selectedFaceIndices.add(faceIndex);
+    renderFaceSelection(mesh);
   }
 
   function getFaceMaterialIndices(geometry,triangleCount){
@@ -814,8 +815,7 @@
       ?selected.geometry.index.count/3
       :position.count/3;
     selectedFaceIndices=new Set(Array.from({length:triangleCount},(_,index)=>index));
-    selectedFace={mesh:selected,faceIndex:Math.max(0,triangleCount-1)};
-    highlightSelectedFace(selected,selectedFace.faceIndex);
+    renderFaceSelection(selected);
     renderProperties();
   }
   function subdivideGeometry(sourceGeometry){
