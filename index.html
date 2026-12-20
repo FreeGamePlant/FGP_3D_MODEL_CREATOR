@@ -850,8 +850,7 @@
     side.value=material.side===THREE.DoubleSide?'double':material.side===THREE.BackSide?'back':'front';
     side.addEventListener('change',()=>{const before=captureHistoryState();material.side=side.value==='double'?THREE.DoubleSide:side.value==='back'?THREE.BackSide:THREE.FrontSide;material.needsUpdate=true;commitHistory(before);});
     matGroup.appendChild(field('Lados visíveis',side));
-    root.appendChild(matGroup);;
-    }
+    root.appendChild(matGroup);
   }
 
 
