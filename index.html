@@ -20,7 +20,7 @@
     .workspace-splitter:hover::after,.workspace-splitter:focus-visible::after,.workspace-splitter.dragging::after{background:#72a7ff}
     body.resizing-panels,body.resizing-panels *{cursor:col-resize!important;user-select:none!important}
     .panel-head{height:39px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line);font-size:11px;font-weight:750;letter-spacing:.8px;text-transform:uppercase;color:#c9d4e5;flex:none}
-    .section{padding:12px;border-bottom:1px solid var(--line)}.section-title{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:9px}
+    .section{padding:12px;border-bottom:1px solid var(--line)}.primitive-section{max-height:46%;overflow:auto;flex:none}.section-title{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:9px}
     .primitive-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.primitive-grid button{display:flex;align-items:center;gap:8px;text-align:left;padding:9px;font-size:12px}.primitive-icon{width:25px;height:25px;border-radius:6px;background:#303d53;display:grid;place-items:center;color:#a9caff;font-size:15px}
     .tree-actions{display:flex;align-items:center;gap:5px;padding:7px;border-bottom:1px solid var(--line)}.tree-actions button{padding:5px 7px;font-size:10px}.tree-actions span{font-size:9px;color:var(--muted);margin-left:auto}.tree{padding:7px;overflow:auto;flex:1}.tree-row{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:6px;cursor:pointer;color:#cbd5e5;user-select:none}.tree-row.group-row{color:#d8c7ff}.tree-row.drag-over{outline:1px dashed var(--accent);background:#2a3d58}.tree-row[draggable="true"]{cursor:grab}.tree-root-zone{padding:6px 8px;margin:2px 0 6px;border:1px dashed #3a465a;border-radius:6px;color:var(--muted);font-size:10px}.tree-row:hover{background:#252f40}.tree-row.active{background:#2b4264;color:#fff}.tree-row .obj-icon{width:17px;text-align:center;color:#8db7ff}.tree-row .obj-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.tree-row .kind{font-size:10px;color:var(--muted)}
     .empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px}.viewport-toolbar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;align-items:center;z-index:2;pointer-events:none}.viewport-toolbar>*{pointer-events:auto}.tool-group{display:flex;gap:4px;padding:4px;background:#171e2bcc;border:1px solid #39455a;border-radius:9px;backdrop-filter:blur(10px)}.tool-group button{padding:6px 9px;border:0;background:transparent;font-size:12px}.tool-group button.active{background:#385b8e;color:white}.view-label{margin-left:auto;background:#171e2bcc;border:1px solid #39455a;padding:7px 10px;border-radius:8px;color:#b8c6da;font-size:11px}
@@ -38,7 +38,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="logo">F</div><div>FGP 3D MODELS CREATOR<small>WORKSPACE RESIZE · v0.6.1</small></div></div>
+  <div class="brand"><div class="logo">F</div><div>FGP 3D MODELS CREATOR<small>MODELING ESSENTIALS · v0.7.0</small></div></div>
   <div class="top-actions">
     <button id="undoBtn" title="Desfazer (Ctrl+Z)" disabled>↶</button><button id="redoBtn" title="Refazer (Ctrl+Y)" disabled>↷</button>
     <button id="newSceneBtn">Novo projeto</button><button id="duplicateBtn">Duplicar</button><button id="deleteBtn">Excluir</button><button class="primary" id="exportBtn">⇩ Exportar modelo</button>
@@ -47,7 +47,7 @@
 <main class="workspace" id="workspace">
   <aside class="panel left">
     <div class="panel-head"><span>Adicionar objetos</span><span>＋</span></div>
-    <div class="section">
+    <div class="section primitive-section">
       <div class="section-title">Geometrias básicas</div>
       <div class="primitive-grid">
         <button data-primitive="Box"><span class="primitive-icon">▣</span>Cubo</button>
@@ -56,6 +56,14 @@
         <button data-primitive="Cone"><span class="primitive-icon">△</span>Cone</button>
         <button data-primitive="Torus"><span class="primitive-icon">◎</span>Toro</button>
         <button data-primitive="Plane"><span class="primitive-icon">▱</span>Plano</button>
+        <button data-primitive="Capsule"><span class="primitive-icon">⬭</span>Cápsula</button>
+        <button data-primitive="Tetrahedron"><span class="primitive-icon">△</span>Tetraedro</button>
+        <button data-primitive="Octahedron"><span class="primitive-icon">◇</span>Octaedro</button>
+        <button data-primitive="Dodecahedron"><span class="primitive-icon">⬟</span>Dodecaedro</button>
+        <button data-primitive="Icosahedron"><span class="primitive-icon">✧</span Icosaedro</button>
+        <button data-primitive="TorusKnot"><span class="primitive-icon">∞</span>Nó toroidal</button>
+        <button data-primitive="Circle"><span class="primitive-icon">○</span>Círculo</button>
+        <button data-primitive="Ring"><span class="primitive-icon">◎</span>Anel</button>
       </div>
     </div>
     <div class="panel-head"><span>Hierarquia da cena</span><span id="objectCount">0</span></div>
@@ -195,7 +203,10 @@
   let vertexHandleGroup = null;
   let activeVertexHandle = null;
   let selectedFace = null;
+  let selectedFaceIndices = new Set();
   let faceHighlight = null;
+  let facePaintColor = '#ff9f43';
+  let paintOnClick = false;
   let objectCounter = 0;
   let groupCounter = 0;
   let showGrid = true;
@@ -232,10 +243,22 @@
       case 'Cone':return new THREE.ConeGeometry(.65,1.3,32);
       case 'Torus':return new THREE.TorusGeometry(.55,.19,16,48);
       case 'Plane':return new THREE.PlaneGeometry(1.5,1.5);
+      case 'Capsule':return new THREE.CapsuleGeometry(.42,.75,6,16);
+      case 'Tetrahedron':return new THREE.TetrahedronGeometry(.75,0);
+      case 'Octahedron':return new THREE.OctahedronGeometry(.75,0);
+      case 'Dodecahedron':return new THREE.DodecahedronGeometry(.75,0);
+      case 'Icosahedron':return new THREE.IcosahedronGeometry(.75,0);
+      case 'TorusKnot':return new THREE.TorusKnotGeometry(.48,.14,96,12,2,3);
+      case 'Circle':return new THREE.CircleGeometry(.7,48);
+      case 'Ring':return new THREE.RingGeometry(.3,.7,48);
       default:return new THREE.BoxGeometry(1,1,1);
     }
   }
-  const labels={Box:'Cubo',Sphere:'Esfera',Cylinder:'Cilindro',Cone:'Cone',Torus:'Toro',Plane:'Plano'};
+  const labels={
+    Box:'Cubo',Sphere:'Esfera',Cylinder:'Cilindro',Cone:'Cone',Torus:'Toro',Plane:'Plano',
+    Capsule:'Cápsula',Tetrahedron:'Tetraedro',Octahedron:'Octaedro',Dodecahedron:'Dodecaedro',
+    Icosahedron:'Icosaedro',TorusKnot:'Nó toroidal',Circle:'Círculo',Ring:'Anel'
+  };
 
   // Edição não destrutiva: snapshots profundos da cena gerenciada.
   const HISTORY_LIMIT=80;
@@ -376,11 +399,14 @@
 
   function addPrimitive(type){
     const historyBefore=captureHistoryState();
-    const material=new THREE.MeshStandardMaterial({color:0x72a7ff,roughness:.55,metalness:.05});
+    const materialOptions={color:0x72a7ff,roughness:.55,metalness:.05};
+    const material=type==='Box'
+      ?Array.from({length:6},()=>new THREE.MeshStandardMaterial(materialOptions))
+      :new THREE.MeshStandardMaterial(materialOptions);
     const mesh=new THREE.Mesh(makeGeometry(type),material);
     mesh.name=(labels[type]||type)+' '+(++objectCounter);
     mesh.userData.fgpType=type;mesh.userData.fgpId='obj-'+objectCounter;
-    mesh.position.set((objects.length%3)*1.35-1.35, type==='Plane'?0.02:.7,Math.floor(objects.length/3)*1.35);
+    mesh.position.set((objects.length%3)*1.35-1.35,['Plane','Circle','Ring'].includes(type)?0.02:.7,Math.floor(objects.length/3)*1.35);
     mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);objects.push(mesh);
     animations.forEach(animation=>animation.baseTransforms[mesh.userData.fgpId]=captureTransform(mesh));
     selectObject(mesh);renderTree();commitHistory(historyBefore);toast(mesh.name+' criado');
@@ -580,14 +606,20 @@
     const size=mesh.geometry.boundingBox.getSize(new THREE.Vector3());
     return new THREE.Vector3(size.x*Math.abs(mesh.scale.x),size.y*Math.abs(mesh.scale.y),size.z*Math.abs(mesh.scale.z));
   }
+  function clearFaceHighlightVisual(){
+    if(!faceHighlight)return;
+    faceHighlight.parent?.remove(faceHighlight);
+    faceHighlight.traverse(child=>{
+      child.geometry?.dispose();
+      if(Array.isArray(child.material))child.material.forEach(material=>material.dispose());
+      else child.material?.dispose();
+    });
+    faceHighlight=null;
+  }
   function clearFaceHighlight(){
-    if(faceHighlight){
-      faceHighlight.parent?.remove(faceHighlight);
-      faceHighlight.geometry?.dispose();
-      faceHighlight.material?.dispose();
-      faceHighlight=null;
-    }
+    clearFaceHighlightVisual();
     selectedFace=null;
+    selectedFaceIndices.clear();
   }
   function clearVertexHandles(){
     if(vertexHandleGroup){
@@ -663,21 +695,128 @@
     if(geometry.index)return [geometry.index.getX(start),geometry.index.getX(start+1),geometry.index.getX(start+2)];
     return [start,start+1,start+2];
   }
-  function highlightSelectedFace(mesh,faceIndex){
-    clearFaceHighlight();
-    const position=mesh.geometry.getAttribute('position');
+  function highlightSelectedFace(mesh,faceIndex,additive=false){
+    if(selectedFace&&selectedFace.mesh!==mesh){
+      clearFaceHighlight();
+    }else{
+      clearFaceHighlightVisual();
+    }
+    if(!additive)selectedFaceIndices.clear();
+    if(additive&&selectedFaceIndices.has(faceIndex))selectedFaceIndices.delete(faceIndex);
+    else selectedFaceIndices.add(faceIndex);
+    if(!selectedFaceIndices.size){selectedFace=null;return;}
+    const latest=[...selectedFaceIndices].pop();
+    selectedFace={mesh,faceIndex:latest};
+    const group=new THREE.Group();
+    group.name='FGP Selected Faces';
+    selectedFaceIndices.forEach(index=>{
+      const position=mesh.geometry.getAttribute('position');
+      const indices=faceVertexIndices(mesh.geometry,index);
+      if(!position||indices.some(vertex=>vertex>=position.count))return;
+      const points=indices.map(vertex=>new THREE.Vector3().fromBufferAttribute(position,vertex));
+      const geometry=new THREE.BufferGeometry().setFromPoints([...points,points[0]]);
+      const material=new THREE.LineBasicMaterial({color:0xffc45e,depthTest:false,transparent:true,linewidth:2});
+      const outline=new THREE.Line(geometry,material);
+      outline.renderOrder=30;
+      outline.raycast=()=>{};
+      group.add(outline);
+    });
+    mesh.add(group);
+    faceHighlight=group;
+  }
+
+  function getFaceMaterialIndices(geometry,triangleCount){
+    const groups=geometry.groups||[];
+    return Array.from({length:triangleCount},(_,triangle)=>{
+      const offset=triangle*3;
+      const group=groups.find(item=>offset>=item.start&&offset<item.start+item.count);
+      return Number.isInteger(group?.materialIndex)?group.materialIndex:0;
+    });
+  }
+  function setFaceMaterialGroups(geometry,indices){
+    geometry.clearGroups();
+    if(!indices.length)return;
+    let start=0;
+    let materialIndex=indices[0]||0;
+    for(let triangle=1;triangle<=indices.length;triangle++){
+      if(triangle===indices.length||indices[triangle]!==materialIndex){
+        geometry.addGroup(start*3,(triangle-start)*3,materialIndex);
+        start=triangle;
+        materialIndex=indices[triangle]??0;
+      }
+    }
+  }
+  function ensureFaceMaterialSetup(mesh){
+    const original=mesh.geometry;
+    const geometry=original.index?original.toNonIndexed():original.clone();
+    const position=geometry.getAttribute('position');
+    if(!position||position.count%3!==0){
+      geometry.dispose();
+      throw new Error('A malha não possui triângulos válidos para pintura.');
+    }
+    const triangleCount=position.count/3;
+    const stored=mesh.userData.fgpFaceMaterialIndices;
+    const indices=Array.isArray(stored)&&stored.length===triangleCount
+      ?stored.slice()
+      :getFaceMaterialIndices(original,triangleCount);
+    const materials=(Array.isArray(mesh.material)?mesh.material:[mesh.material]).filter(Boolean);
+    if(!materials.length)materials.push(new THREE.MeshStandardMaterial({color:0xffffff}));
+    for(let i=0;i<indices.length;i++){
+      if(!Number.isInteger(indices[i])||indices[i]<0||indices[i]>=materials.length)indices[i]=0;
+    }
+    setFaceMaterialGroups(geometry,indices);
+    mesh.geometry=geometry;
+    original.dispose();
+    mesh.material=materials;
+    mesh.userData.fgpFaceMaterialIndices=indices;
+    return {materials,indices};
+  }
+  function getOrCreatePaintMaterial(materials,color){
+    const normalized=color.toLowerCase();
+    const existing=materials.findIndex(material=>material.color?.getHexString?.()===normalized.replace('#',''));
+    if(existing>=0)return existing;
+    const source=materials[0];
+    const created=source?.clone?.()||new THREE.MeshStandardMaterial();
+    created.color?.set(normalized);
+    created.name='Pintura '+(materials.length+1);
+    materials.push(created);
+    return materials.length-1;
+  }
+  function applyFacePaint(mesh,faceIndices,color){
+    if(!mesh?.isMesh||!Array.isArray(faceIndices)||!faceIndices.length)return toast('Selecione uma ou mais faces primeiro');
+    const historyBefore=captureHistoryState();
+    try{
+      const {materials,indices}=ensureFaceMaterialSetup(mesh);
+      const materialIndex=getOrCreatePaintMaterial(materials,color);
+      const valid=faceIndices.filter(index=>Number.isInteger(index)&&index>=0&&index<indices.length);
+      if(!valid.length){disposeHistoryState(historyBefore);return toast('As faces selecionadas não são válidas');}
+      valid.forEach(index=>{indices[index]=materialIndex;});
+      setFaceMaterialGroups(mesh.geometry,indices);
+      mesh.material=materials;
+      mesh.userData.fgpFaceMaterialIndices=indices;
+      commitHistory(historyBefore);
+      renderProperties();
+      toast(valid.length===1?'Cor aplicada à face':'Cor aplicada a '+valid.length+' faces');
+    }catch(error){
+      disposeHistoryState(historyBefore);
+      toast('Falha ao pintar: '+error.message);
+    }
+  }
+  function applySelectedFacePaint(){
+    if(!selectedFace||selectedFace.mesh!==selected)return toast('Selecione faces no modo Faces primeiro');
+    applyFacePaint(selected,[...selectedFaceIndices],facePaintColor);
+  }
+  function selectAllFaces(){
+    if(!selected?.isMesh)return;
+    const position=selected.geometry.getAttribute('position');
     if(!position)return;
-    const indices=faceVertexIndices(mesh.geometry,faceIndex);
-    if(indices.some(index=>index>=position.count))return;
-    const points=indices.map(index=>new THREE.Vector3().fromBufferAttribute(position,index));
-    const geometry=new THREE.BufferGeometry().setFromPoints([...points,points[0]]);
-    const material=new THREE.LineBasicMaterial({color:0xffc45e,depthTest:false,transparent:true,linewidth:2});
-    faceHighlight=new THREE.Line(geometry,material);
-    faceHighlight.name='FGP Selected Face';
-    faceHighlight.renderOrder=30;
-    faceHighlight.raycast=()=>{};
-    mesh.add(faceHighlight);
-    selectedFace={mesh,faceIndex};
+    const triangleCount=selected.geometry.index
+      ?selected.geometry.index.count/3
+      :position.count/3;
+    selectedFaceIndices=new Set(Array.from({length:triangleCount},(_,index)=>index));
+    selectedFace={mesh:selected,faceIndex:Math.max(0,triangleCount-1)};
+    highlightSelectedFace(selected,selectedFace.faceIndex);
+    renderProperties();
   }
   function subdivideGeometry(sourceGeometry){
     const geometry=sourceGeometry.index?sourceGeometry.toNonIndexed():sourceGeometry.clone();
@@ -692,12 +831,15 @@
     };
     const midpoint=(a,b)=>a.map((value,index)=>(value+b[index])*.5);
     const emit=vertex=>attributes.forEach(([name])=>output[name].push(...vertex[name]));
+    const inputFaceMaterials=getFaceMaterialIndices(geometry,position.count/3);
+    const outputFaceMaterials=[];
     for(let index=0;index<position.count;index+=3){
       const a={},b={},c={};
       attributes.forEach(([name,attribute])=>{a[name]=read(attribute,index);b[name]=read(attribute,index+1);c[name]=read(attribute,index+2);});
       const ab={},bc={},ca={};
       attributes.forEach(([name])=>{ab[name]=midpoint(a[name],b[name]);bc[name]=midpoint(b[name],c[name]);ca[name]=midpoint(c[name],a[name]);});
       [[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]].forEach(triangle=>triangle.forEach(emit));
+      outputFaceMaterials.push(...Array(4).fill(inputFaceMaterials[index/3]??0));
     }
     const result=new THREE.BufferGeometry();
     attributes.forEach(([name,attribute])=>{
@@ -711,6 +853,7 @@
       }
       normals.needsUpdate=true;
     }else result.computeVertexNormals();
+    setFaceMaterialGroups(result,outputFaceMaterials);
     result.computeBoundingBox();result.computeBoundingSphere();
     geometry.dispose();
     return result;
@@ -723,6 +866,7 @@
       const oldGeometry=selected.geometry;
       selected.geometry=subdivideGeometry(oldGeometry);
       oldGeometry.dispose();
+      selected.userData.fgpFaceMaterialIndices=getFaceMaterialIndices(selected.geometry,selected.geometry.getAttribute('position').count/3);
       if(editMode==='vertex')createVertexHandles();
       renderProperties();
       commitHistory(historyBefore);
@@ -734,9 +878,13 @@
     const distance=Math.max(-100,Math.min(100,Number($('extrudeDistance')?.value)||0));
     if(Math.abs(distance)<1e-5)return toast('Informe uma distância de extrusão');
     const mesh=selected;
+    const originalFaceMaterials=Array.isArray(mesh.userData.fgpFaceMaterialIndices)
+      ?mesh.userData.fgpFaceMaterialIndices.slice()
+      :getFaceMaterialIndices(mesh.geometry,(mesh.geometry.index?mesh.geometry.index.count:mesh.geometry.getAttribute('position').count)/3);
     const geometry=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone();
     const position=geometry.getAttribute('position');
     const start=selectedFace.faceIndex*3;
+    const outputFaceMaterials=[];
     if(start+2>=position.count){geometry.dispose();return toast('A face selecionada não existe mais');}
     const historyBefore=captureHistoryState();
     const points=[
@@ -750,6 +898,7 @@
     const vertices=[];
     for(let index=0;index<position.count;index+=3){
       if(index===start)continue;
+      outputFaceMaterials.push(originalFaceMaterials[index/3]??0);
       for(let vertex=0;vertex<3;vertex++){
         const point=new THREE.Vector3().fromBufferAttribute(position,index+vertex);
         vertices.push(point.x,point.y,point.z);
@@ -762,13 +911,18 @@
       [top[0],top[1],top[2]]
     ];
     triangles.forEach(triangle=>triangle.forEach(point=>vertices.push(point.x,point.y,point.z)));
+    const extrudedMaterialIndex=originalFaceMaterials[selectedFace.faceIndex]??0;
+    outputFaceMaterials.push(...Array(triangles.length).fill(extrudedMaterialIndex));
     geometry.dispose();
     clearMeshEditHelpers();
     const newGeometry=new THREE.BufferGeometry();
     newGeometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
     newGeometry.computeVertexNormals();newGeometry.computeBoundingBox();newGeometry.computeBoundingSphere();
+    setFaceMaterialGroups(newGeometry,outputFaceMaterials);
     const oldGeometry=mesh.geometry;
-    mesh.geometry=newGeometry;oldGeometry.dispose();
+    mesh.geometry=newGeometry;
+    mesh.userData.fgpFaceMaterialIndices=outputFaceMaterials;
+    oldGeometry.dispose();
     editMode='face';
     renderProperties();
     commitHistory(historyBefore);
@@ -832,8 +986,45 @@
       const distanceInput=document.createElement('input');distanceInput.type='number';distanceInput.step='.1';distanceInput.value='0.5';distanceInput.id='extrudeDistance';
       distanceRow.append(distanceLabel,distanceInput);editGroup.appendChild(distanceRow);
       const editNote=document.createElement('div');editNote.className='small-note';
-      editNote.textContent=editMode==='vertex'?'Arraste um ponto para alterar todos os vértices coincidentes.':editMode==='face'?'Clique em um triângulo da malha para selecioná-lo e extrudar.':'Escolha um modo para editar a geometria.';
+      editNote.textContent=editMode==='vertex'?'Arraste um ponto para alterar todos os vértices coincidentes.':editMode==='face'?'Clique em uma face. Use Shift + clique para selecionar várias.':'Escolha um modo para editar a geometria.';
       editGroup.appendChild(editNote);
+
+      const paintTools=document.createElement('div');
+      paintTools.className='prop-group';
+      paintTools.style.padding='9px 0 0';
+      paintTools.hidden=editMode!=='face';
+      const paintTitle=document.createElement('div');
+      paintTitle.className='prop-title';
+      paintTitle.textContent='Pintura de faces';
+      paintTools.appendChild(paintTitle);
+      const paintColorInput=document.createElement('input');
+      paintColorInput.type='color';
+      paintColorInput.value=facePaintColor;
+      paintColorInput.style.width='100%';
+      paintColorInput.style.height='34px';
+      paintColorInput.addEventListener('input',()=>{facePaintColor=paintColorInput.value;});
+      paintTools.appendChild(field('Cor da tinta',paintColorInput));
+      const paintButton=document.createElement('button');
+      paintButton.textContent='Aplicar cor às faces';
+      paintButton.disabled=!(selectedFace&&selectedFace.mesh===obj&&selectedFaceIndices.size);
+      paintButton.addEventListener('click',applySelectedFacePaint);
+      paintTools.appendChild(paintButton);
+      const paintAutoLabel=document.createElement('label');
+      paintAutoLabel.style.display='flex';
+      paintAutoLabel.style.alignItems='center';
+      paintAutoLabel.style.gap='7px';
+      paintAutoLabel.style.marginTop='9px';
+      const paintAutoInput=document.createElement('input');
+      paintAutoInput.type='checkbox';
+      paintAutoInput.checked=paintOnClick;
+      paintAutoInput.addEventListener('change',()=>{paintOnClick=paintAutoInput.checked;});
+      paintAutoLabel.append(paintAutoInput,document.createTextNode('Pintar ao selecionar faces'));
+      paintTools.appendChild(paintAutoLabel);
+      const paintHelp=document.createElement('div');
+      paintHelp.className='small-note';
+      paintHelp.textContent='Shift + clique adiciona ou remove faces da seleção. Ctrl + A seleciona toda a malha.';
+      paintTools.appendChild(paintHelp);
+      editGroup.appendChild(paintTools);
       root.appendChild(editGroup);
     }
 
@@ -1326,7 +1517,8 @@
     if(editMode==='face'){
       if(hits[0].object!==selected){selectObject(hits[0].object);editMode='face';}
       transform.detach();
-      highlightSelectedFace(hits[0].object,hits[0].faceIndex);
+      highlightSelectedFace(hits[0].object,hits[0].faceIndex,event.shiftKey);
+      if(paintOnClick&&selectedFaceIndices.size)applyFacePaint(selected,[...selectedFaceIndices],facePaintColor);
       renderProperties();
       return;
     }
@@ -1344,6 +1536,7 @@
     const typing=target&&(target.tagName==='INPUT'||target.tagName==='TEXTAREA'||target.tagName==='SELECT'||target.isContentEditable);
     if(typing)return;
     const key=event.key.toLowerCase();
+    if((event.ctrlKey||event.metaKey)&&key==='a'&&editMode==='face'&&selected?.isMesh){event.preventDefault();selectAllFaces();return;}
     if((event.ctrlKey||event.metaKey)&&key==='z'){event.preventDefault();event.shiftKey?redo():undo();return;}
     if((event.ctrlKey||event.metaKey)&&key==='y'){event.preventDefault();redo();return;}
     if((event.ctrlKey||event.metaKey)&&key==='c'){event.preventDefault();copySelected();return;}
