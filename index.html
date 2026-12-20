@@ -560,18 +560,6 @@
     }
     roots.forEach(node=>appendNode(node,0));
   }
-  function renderTree(){
-    $('objectCount').textContent=objects.length;
-    const tree=$('objectTree');tree.innerHTML='';
-    if(!objects.length){tree.innerHTML='<div class="empty">Sua cena está vazia.<br>Adicione uma geometria para começar.</div>';return;}
-    objects.forEach(obj=>{
-      const row=document.createElement('div');row.className='tree-row'+(obj===selected?' active':'');
-      const icon=document.createElement('span');icon.className='obj-icon';icon.textContent='◈';
-      const name=document.createElement('span');name.className='obj-name';name.textContent=obj.name;
-      const kind=document.createElement('span');kind.className='kind';kind.textContent=obj.userData.fgpType;
-      row.append(icon,name,kind);row.addEventListener('click',()=>selectObject(obj));tree.appendChild(row);
-    });
-  }
   function field(label,content){
     const row=document.createElement('div');row.className='field';
     const lab=document.createElement('label');lab.textContent=label;row.append(lab,content);return row;
