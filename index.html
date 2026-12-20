@@ -38,7 +38,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="logo">F</div><div>FGP 3D MODELS CREATOR<small>MODEL IMPORTER · v0.8.0</small></div></div>
+  <div class="brand"><div class="logo">F</div><div>FGP 3D MODELS CREATOR<small>MODEL IMPORTER · v0.8.1</small></div></div>
   <div class="top-actions">
     <button id="undoBtn" title="Desfazer (Ctrl+Z)" disabled>↶</button><button id="redoBtn" title="Refazer (Ctrl+Y)" disabled>↷</button>
     <button id="newSceneBtn">Novo projeto</button><button id="importModelBtn">⇧ Importar 3D</button><input id="modelFileInput" type="file" accept=".glb,.gltf,.fbx,.obj" multiple hidden><button id="duplicateBtn">Duplicar</button><button id="deleteBtn">Excluir</button><button class="primary" id="exportBtn">⇩ Exportar modelo</button>
@@ -52,6 +52,7 @@
       <div class="primitive-grid">
         <button data-primitive="Box"><span class="primitive-icon">▣</span>Cubo</button>
         <button data-primitive="Sphere"><span class="primitive-icon">●</span>Esfera</button>
+        <button data-primitive="Hemisphere"><span class="primitive-icon">◒</span>Hemisfério</button>
         <button data-primitive="Cylinder"><span class="primitive-icon">▤</span>Cilindro</button>
         <button data-primitive="Cone"><span class="primitive-icon">△</span>Cone</button>
         <button data-primitive="Torus"><span class="primitive-icon">◎</span>Toro</button>
@@ -246,6 +247,30 @@
     switch(type){
       case 'Box':return new THREE.BoxGeometry(1,1,1);
       case 'Sphere':return new THREE.SphereGeometry(.65,32,20);
+      case 'Hemisphere':{
+        const curved=new THREE.SphereGeometry(.65,32,16,0,Math.PI*2,0,Math.PI/2).toNonIndexed();
+        const source=curved.getAttribute('position').array;
+        const positions=Array.from(source);
+        const segments=48;
+        for(let i=0;i<segments;i++){
+          const a=(i/segments)*Math.PI*2;
+          const b=((i+1)/segments)*Math.PI*2;
+          positions.push(
+            0,0,0,
+            .65*Math.cos(b),0,.65*Math.sin(b),
+            .65*Math.cos(a),0,.65*Math.sin(a)
+          );
+        }
+        const geometry=new THREE.BufferGeometry();
+        geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+        geometry.computeVertexNormals();
+        const normals=geometry.getAttribute('normal');
+        const capStart=source.length/3;
+        for(let i=capStart;i<normals.count;i++)normals.setXYZ(i,0,-1,0);
+        normals.needsUpdate=true;
+        curved.dispose();
+        return geometry;
+      }
       case 'Cylinder':return new THREE.CylinderGeometry(.55,.55,1.2,32);
       case 'Cone':return new THREE.ConeGeometry(.65,1.3,32);
       case 'Torus':return new THREE.TorusGeometry(.55,.19,16,48);
@@ -262,7 +287,7 @@
     }
   }
   const labels={
-    Box:'Cubo',Sphere:'Esfera',Cylinder:'Cilindro',Cone:'Cone',Torus:'Toro',Plane:'Plano',
+    Box:'Cubo',Sphere:'Esfera',Hemisphere:'Hemisfério',Cylinder:'Cilindro',Cone:'Cone',Torus:'Toro',Plane:'Plano',
     Capsule:'Cápsula',Tetrahedron:'Tetraedro',Octahedron:'Octaedro',Dodecahedron:'Dodecaedro',
     Icosahedron:'Icosaedro',TorusKnot:'Nó toroidal',Circle:'Círculo',Ring:'Anel'
   };
