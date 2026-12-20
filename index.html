@@ -239,10 +239,18 @@
     const name=(prompt('Nome do grupo:','Grupo '+(groupCounter+1))||'').trim();
     if(!name)return;
     const parent=selected.parent||scene;
+    selected.updateWorldMatrix(true,false);
+    const worldBounds=new THREE.Box3().setFromObject(selected);
+    const worldCenter=worldBounds.isEmpty()?selected.getWorldPosition(new THREE.Vector3()):worldBounds.getCenter(new THREE.Vector3());
+    parent.updateWorldMatrix(true,false);
+    const localCenter=parent.worldToLocal(worldCenter.clone());
     const group=new THREE.Group();
     group.name=name;
     group.userData={fgpGroup:true,fgpId:'group-'+(++groupCounter)};
+    group.position.copy(localCenter);
     parent.add(group);
+    group.updateWorldMatrix(true,false);
+    convertStoredPoses(selected,parent,group);
     group.attach(selected);
     groups.push(group);
     animations.forEach(animation=>animation.baseTransforms[group.userData.fgpId]=captureTransform(group));
@@ -710,6 +718,7 @@
     if(!selected)return toast('Selecione um objeto primeiro');
     const copy=selected.clone(true);
     copy.name=selected.name+' cópia';
+    copy.position.x+=.6;
     copy.traverse(node=>{
       if(node.isMesh){
         node.geometry=node.geometry.clone();
@@ -725,7 +734,7 @@
       }
     });
     const parent=selected.parent||scene;
-    parent.add(copy);copy.position.x+=.6;
+    parent.add(copy);
     selectObject(copy);renderTimeline();toast('Hierarquia duplicada');
   }
   function exportModel(){
